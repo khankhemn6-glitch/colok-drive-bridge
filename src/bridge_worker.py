@@ -1,4 +1,4 @@
-"""Main worker entrypoint: Google Drive outbox -> dual-mode render -> Buffer TikTok publish."""
+"""Main worker entrypoint: Google Drive outbox -> dual-mode render -> Buffer multi-channel cross-post."""
 
 from __future__ import annotations
 
@@ -13,7 +13,11 @@ from typing import Any
 
 from align_subtitles import align_narration
 from gdrive_client import GDriveClient
-from publish_buffer import get_or_discover_config, publish_video_to_buffer
+from publish_buffer import (
+    get_or_discover_config,
+    introspect_post_metadata_schema,
+    publish_video_to_all_channels,
+)
 from render_video import render_episode_video
 from tts_engine import extract_scenes, generate_narration
 
@@ -60,23 +64,31 @@ def _select_episode_folder(
     return None, []
 
 
+def _refresh_and_log_buffer(buffer_key: str) -> None:
+    if not buffer_key:
+        print("[CHECK] BUFFER_API_KEY belum diset.")
+        return
+    try:
+        cfg = get_or_discover_config(api_key=buffer_key, force_refresh=True)
+        channels = cfg.get("channels") or []
+        print(f"[BUFFER] Total channels aktif: {len(channels)} (org={cfg['organizationId']})")
+        for ch in channels:
+            print(f"  - [{ch['service']}] {ch['name']} (id={ch['id']})")
+        introspect_post_metadata_schema(buffer_key)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[CHECK] Buffer discovery warning: {exc}")
+
+
 def _smoke_check_without_drive(buffer_key: str) -> int:
     print("[CHECK] Google Drive secrets belum dipasang (GDRIVE_SA_JSON / FOLDER_ID kosong).")
-    if buffer_key:
-        try:
-            cfg = get_or_discover_config(api_key=buffer_key)
-            print(f"[CHECK] Buffer OK -> channel='{cfg['channelName']}' (org={cfg['organizationId']})")
-        except Exception as exc:  # noqa: BLE001
-            print(f"[CHECK] Buffer discovery warning: {exc}")
-    else:
-        print("[CHECK] BUFFER_API_KEY belum diset.")
+    _refresh_and_log_buffer(buffer_key)
     print("[CHECK] FFmpeg binary:", shutil.which("ffmpeg") or "MISSING")
     print("[CHECK] Dry-run smoke check selesai tanpa error.")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Colok Story Google Drive -> Buffer bridge worker")
+    parser = argparse.ArgumentParser(description="Colok Story Google Drive -> Buffer cross-post bridge worker")
     parser.add_argument("--folder-name", default="", help="Specific subfolder in outbox/")
     parser.add_argument("--dry-run", default="false", help="Set 'true' to skip Buffer publish and Drive move")
     args = parser.parse_args()
@@ -96,6 +108,10 @@ def main() -> int:
             return _smoke_check_without_drive(buffer_key)
         print("[ERROR] GDRIVE_SA_JSON, GDRIVE_OUTBOX_FOLDER_ID, atau GDRIVE_UPLOADED_FOLDER_ID belum diset.")
         return 1
+
+    # Always refresh channel cache & introspect schema during dry_run
+    if dry_run:
+        _refresh_and_log_buffer(buffer_key)
 
     drive = GDriveClient(sa_json)
     folder, files = _select_episode_folder(drive, outbox_id, folder_name)
@@ -121,24 +137,30 @@ def main() -> int:
     caption_path = EPISODE_DIR / "caption.txt"
     caption = caption_path.read_text(encoding="utf-8").strip() if caption_path.exists() else f"{ep_name} #sains #colokstory"
 
+    storyboard_path = EPISODE_DIR / "storyboard.json"
+    storyboard: dict[str, Any] | list[Any] | None = None
+    if storyboard_path.exists():
+        try:
+            storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"[BRIDGE] Warning gagal parse storyboard.json: {exc}")
+
     video_path = EPISODE_DIR / "video.mp4"
     audio_status = "pre-rendered"
     mode = "A"
     duration_sec = 0.0
 
     if video_path.exists():
-        print("[BRIDGE] Mode A terdeteksi (video.mp4 sudah ada) -> langsung upload.")
+        print("[BRIDGE] Mode A terdeteksi (video.mp4 sudah ada) -> langsung cross-post.")
     else:
         mode = "B"
-        storyboard_path = EPISODE_DIR / "storyboard.json"
         custom_py_path = EPISODE_DIR / "custom_scenes.py"
-        if not (storyboard_path.exists() and custom_py_path.exists()):
+        if storyboard is None or not custom_py_path.exists():
             raise RuntimeError(
                 f"Folder '{ep_name}' tidak punya video.mp4 dan tidak lengkap untuk Mode B "
                 "(butuh storyboard.json + custom_scenes.py)."
             )
         print("[BRIDGE] Mode B terdeteksi -> TTS -> Whisper Align -> Render FFmpeg.")
-        storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
         scenes = extract_scenes(storyboard)
 
         narr_wav = WORK_DIR / "narration_raw.wav"
@@ -151,9 +173,10 @@ def main() -> int:
         preview_grid = WORK_DIR / "preview_grid.png"
         duration_sec = render_episode_video(custom_py_path, aligned_json, narr_wav, video_path, preview_grid)
 
-    buffer_result = publish_video_to_buffer(
+    buffer_result = publish_video_to_all_channels(
         video_path=video_path,
         caption=caption,
+        storyboard=storyboard,
         api_key=buffer_key,
         dry_run=dry_run,
     )
@@ -169,11 +192,20 @@ def main() -> int:
     (WORK_DIR / "buffer_result.json").write_text(json.dumps(buffer_result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if not dry_run:
-        print(f"[DRIVE] Memindahkan '{ep_name}' dari outbox/ ke uploaded/...")
-        drive.move_folder(ep_id, outbox_id, uploaded_id)
-        drive.upload_json(ep_id, "buffer_result.json", buffer_result)
-        _append_log(buffer_result)
-        print("[BRIDGE] Selesai publish + pindah folder + update state/uploaded_log.json.")
+        success_count = int(buffer_result.get("success_count") or 0)
+        if success_count >= 1:
+            print(
+                f"[DRIVE] {success_count}/{buffer_result.get('channel_count', 0)} channel berhasil -> "
+                f"memindahkan '{ep_name}' dari outbox/ ke uploaded/..."
+            )
+            drive.move_folder(ep_id, outbox_id, uploaded_id)
+            drive.upload_json(ep_id, "buffer_result.json", buffer_result)
+            _append_log(buffer_result)
+            print("[BRIDGE] Selesai cross-post + pindah folder + update state/uploaded_log.json.")
+        else:
+            _append_log(buffer_result)
+            print("[ERROR] Semua channel gagal publish (0 berhasil). Folder tetap di outbox/ untuk retry.")
+            return 1
     else:
         print("[BRIDGE] dry_run=true -> Drive folder TIDAK dipindah, uploaded_log.json TIDAK diubah.")
 
