@@ -1,4 +1,4 @@
-"""Compositor: custom_scenes.py + sci-fi HUD + yellow karaoke subtitles + ambient pad."""
+"""Compositor: custom_scenes.py smart adapter + preflight quality gate + sci-fi HUD + karaoke subtitles + ambient pad."""
 
 from __future__ import annotations
 
@@ -7,10 +7,12 @@ import inspect
 import json
 import math
 import subprocess
+import traceback
 import wave
 from pathlib import Path
 from typing import Any, Callable
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,6 +25,15 @@ MAX_FILE_BYTES = 40 * 1024 * 1024
 HIGHLIGHT_COLOR = (255, 232, 82)  # #FFE852
 TEXT_COLOR = (255, 255, 255)
 ACCENT_CYAN = (82, 224, 255)
+
+# Preflight visual richness thresholds on center ROI (y: 15%..72%)
+PREFLIGHT_MIN_EDGE_DENSITY = 0.003
+PREFLIGHT_MIN_COLOR_STD = 10.0
+PREFLIGHT_MIN_DYNAMIC_RANGE = 25.0
+
+
+class PreflightError(RuntimeError):
+    """Raised when custom_scenes.py fails contract execution or visual richness check."""
 
 
 def _find_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -48,43 +59,131 @@ def _find_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFo
 
 
 def _load_custom_module(module_path: Path) -> Any:
-    spec = importlib.util.spec_from_file_location("colok_custom_scenes", str(module_path))
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Tidak bisa memuat {module_path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    try:
+        spec = importlib.util.spec_from_file_location("colok_custom_scenes", str(module_path))
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Tidak bisa memuat {module_path}")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception as exc:
+        tb = traceback.format_exc()
+        print(f"[RENDER] FATAL gagal import custom_scenes.py:\n{tb}")
+        raise PreflightError(f"Gagal import custom_scenes.py: {exc}\n{tb}") from exc
 
 
-def _call_with_flexible_args(fn: Callable[..., Any], kwargs_pool: dict[str, Any]) -> Any:
+def _resolve_scene_callable(mod: Any, scene_idx: int) -> tuple[Callable[..., Any], str]:
+    """Find scene renderer callable across common naming variations."""
+    for name in ("render_scene", "render_frame", "draw_scene", "make_frame"):
+        if hasattr(mod, name) and callable(getattr(mod, name)):
+            return getattr(mod, name), name
+
+    if hasattr(mod, "SCENE_RENDERERS"):
+        renderers = getattr(mod, "SCENE_RENDERERS")
+        if isinstance(renderers, dict):
+            for key in (scene_idx, scene_idx + 1, str(scene_idx), str(scene_idx + 1)):
+                if key in renderers and callable(renderers[key]):
+                    return renderers[key], f"SCENE_RENDERERS[{key!r}]"
+        elif isinstance(renderers, (list, tuple)) and renderers:
+            idx = min(scene_idx, len(renderers) - 1)
+            if callable(renderers[idx]):
+                return renderers[idx], f"SCENE_RENDERERS[{idx}]"
+
+    for name in (
+        f"scene_{scene_idx + 1}",
+        f"render_scene_{scene_idx + 1}",
+        f"scene_{scene_idx}",
+        f"render_scene_{scene_idx}",
+    ):
+        if hasattr(mod, name) and callable(getattr(mod, name)):
+            return getattr(mod, name), name
+
+    available = [n for n in dir(mod) if not n.startswith("_") and callable(getattr(mod, n))]
+    raise PreflightError(
+        f"Tidak ditemukan fungsi renderer untuk scene {scene_idx + 1} di custom_scenes.py. "
+        f"Callable yang ada: {available[:20]}"
+    )
+
+
+def _call_with_smart_adapter(
+    fn: Callable[..., Any],
+    kwargs_pool: dict[str, Any],
+    scene_idx: int,
+    scene_t: float,
+    scene_dur: float,
+) -> Any:
+    """Invoke custom scene callable using inspect-based alias matching + positional fallback."""
     sig = inspect.signature(fn)
     params = list(sig.parameters.values())
-    if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params):
-        return fn(**kwargs_pool)
-    accepted: dict[str, Any] = {}
+    has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
+    has_var_pos = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params)
+
+    # First pass: match parameter names cleanly (respecting positional-only)
+    pos_args: list[Any] = []
+    kw_args: dict[str, Any] = {}
+    missing_required: list[str] = []
+
     for p in params:
+        if p.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
+            continue
         if p.name in kwargs_pool:
-            accepted[p.name] = kwargs_pool[p.name]
-    if accepted:
-        return fn(**accepted)
-    positional = [kwargs_pool["scene_idx"], kwargs_pool["t"], kwargs_pool["duration"], WIDTH, HEIGHT]
-    return fn(*positional[: len(params)])
+            if p.kind == inspect.Parameter.POSITIONAL_ONLY:
+                pos_args.append(kwargs_pool[p.name])
+            else:
+                kw_args[p.name] = kwargs_pool[p.name]
+        elif p.default is inspect.Parameter.empty:
+            missing_required.append(p.name)
+
+    if not missing_required:
+        if has_var_kw and not pos_args:
+            return fn(**{**kwargs_pool, **kw_args})
+        return fn(*pos_args, **kw_args)
+
+    # Second pass: fallback to canonical positional contracts when names differ
+    positional_candidates = [
+        [scene_idx, scene_t, scene_dur, WIDTH, HEIGHT, kwargs_pool["scene_data"]],
+        [scene_t, scene_dur, WIDTH, HEIGHT],
+        [scene_idx, kwargs_pool["frame_idx"], kwargs_pool["total_frames"], WIDTH, HEIGHT],
+        [scene_idx, scene_t, scene_dur],
+        [kwargs_pool["progress"], WIDTH, HEIGHT],
+    ]
+    last_type_err: Exception | None = None
+    for cand in positional_candidates:
+        if not has_var_pos and len(cand) < len([p for p in params if p.default is inspect.Parameter.empty and p.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)]):
+            continue
+        try:
+            call_args = cand if has_var_pos else cand[: len(params)]
+            return fn(*call_args)
+        except TypeError as exc:
+            last_type_err = exc
+            continue
+
+    raise TypeError(
+        f"Signature adapter gagal untuk {getattr(fn, '__name__', fn)}{sig} "
+        f"(parameter tidak dikenal: {missing_required}; last error: {last_type_err})"
+    )
 
 
-def _render_fallback_frame(scene_idx: int, t: float, headline: str) -> Image.Image:
-    """Emergency animated sci-fi backdrop if a custom scene throws."""
-    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
-    cx, cy = WIDTH * 0.5, HEIGHT * 0.45
-    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-    pulse = 0.5 + 0.5 * math.sin(t * 1.4 + scene_idx)
-    r = np.clip(10 + 25 * np.exp(-dist / 420.0) * (0.7 + 0.3 * pulse), 0, 255)
-    g = np.clip(22 + 55 * np.exp(-dist / 360.0), 0, 255)
-    b = np.clip(48 + 110 * np.exp(-dist / 460.0), 0, 255)
-    arr = np.stack([r, g, b], axis=-1).astype(np.uint8)
-    img = Image.fromarray(arr, mode="RGB")
-    draw = ImageDraw.Draw(img)
-    font = _find_font(34, bold=True)
-    draw.text((WIDTH // 2, HEIGHT // 2), headline[:28], fill=(220, 240, 255), font=font, anchor="mm")
+def _normalize_frame_output(raw: Any, scene_idx: int) -> Image.Image:
+    if isinstance(raw, Image.Image):
+        img = raw.convert("RGB")
+    elif isinstance(raw, np.ndarray):
+        arr = raw
+        if arr.ndim == 2:
+            arr = np.stack([arr] * 3, axis=-1)
+        if arr.dtype != np.uint8:
+            if float(np.max(arr)) <= 1.0 and float(np.min(arr)) >= 0.0:
+                arr = arr * 255.0
+            arr = np.clip(arr, 0, 255).astype(np.uint8)
+        img = Image.fromarray(arr[:, :, :3], mode="RGB")
+    else:
+        raise TypeError(
+            f"Scene {scene_idx + 1} mengembalikan tipe tidak didukung: {type(raw).__name__} "
+            "(harus PIL.Image.Image atau numpy.ndarray RGB)."
+        )
+
+    if img.size != (WIDTH, HEIGHT):
+        img = img.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
     return img
 
 
@@ -94,58 +193,158 @@ def _render_scene_frame(
     scene_t: float,
     scene_dur: float,
     global_t: float,
-    headline: str,
+    frame_idx: int,
+    total_scene_frames: int,
+    scene_data: dict[str, Any],
 ) -> Image.Image:
-    kwargs_pool = {
+    progress = min(1.0, max(0.0, scene_t / max(0.001, scene_dur)))
+    kwargs_pool: dict[str, Any] = {
+        # Scene identifiers
         "scene_idx": scene_idx,
         "scene_index": scene_idx,
+        "scene_id": scene_idx,
+        "sc_idx": scene_idx,
         "idx": scene_idx,
+        "scene_num": scene_idx + 1,
+        # Frame counters
+        "frame_idx": frame_idx,
+        "frame_index": frame_idx,
+        "f_idx": frame_idx,
+        "frame": frame_idx,
+        "total_frames": max(1, total_scene_frames),
+        "num_frames": max(1, total_scene_frames),
+        "n_frames": max(1, total_scene_frames),
+        "frame_count": max(1, total_scene_frames),
+        # Timing
         "t": scene_t,
         "local_t": scene_t,
+        "scene_t": scene_t,
         "time": scene_t,
+        "sec": scene_t,
+        "seconds": scene_t,
         "global_t": global_t,
+        "gt": global_t,
+        "abs_t": global_t,
         "duration": scene_dur,
+        "dur": scene_dur,
         "scene_duration": scene_dur,
-        "progress": min(1.0, max(0.0, scene_t / max(0.001, scene_dur))),
+        "sc_dur": scene_dur,
+        "progress": progress,
+        "prog": progress,
+        "p": progress,
+        "u": progress,
+        # Canvas geometry
         "width": WIDTH,
-        "height": HEIGHT,
+        "W": WIDTH,
         "w": WIDTH,
+        "height": HEIGHT,
+        "H": HEIGHT,
         "h": HEIGHT,
+        "size": (WIDTH, HEIGHT),
+        "fps": FPS,
+        "FPS": FPS,
+        # Scene metadata
+        "scene_data": scene_data,
+        "scene": scene_data,
+        "data": scene_data,
+        "meta": scene_data,
+        "metadata": scene_data,
+        "info": scene_data,
+        "headline": str(scene_data.get("headline") or scene_data.get("title") or ""),
+        "title": str(scene_data.get("headline") or scene_data.get("title") or ""),
     }
+
+    fn, fn_label = _resolve_scene_callable(mod, scene_idx)
     try:
-        raw: Any = None
-        if hasattr(mod, "render_scene"):
-            raw = _call_with_flexible_args(mod.render_scene, kwargs_pool)
-        elif hasattr(mod, "render_frame"):
-            raw = _call_with_flexible_args(mod.render_frame, kwargs_pool)
-        elif hasattr(mod, "SCENE_RENDERERS"):
-            renderers = getattr(mod, "SCENE_RENDERERS")
-            fn = renderers[min(scene_idx, len(renderers) - 1)]
-            raw = _call_with_flexible_args(fn, kwargs_pool)
-        elif hasattr(mod, f"scene_{scene_idx + 1}"):
-            raw = _call_with_flexible_args(getattr(mod, f"scene_{scene_idx + 1}"), kwargs_pool)
-        elif hasattr(mod, f"render_scene_{scene_idx + 1}"):
-            raw = _call_with_flexible_args(getattr(mod, f"render_scene_{scene_idx + 1}"), kwargs_pool)
-        else:
-            raw = _render_fallback_frame(scene_idx, global_t, headline)
+        raw = _call_with_smart_adapter(fn, kwargs_pool, scene_idx, scene_t, scene_dur)
+        return _normalize_frame_output(raw, scene_idx)
+    except Exception as exc:
+        tb = traceback.format_exc()
+        print(f"[RENDER] FATAL scene {scene_idx + 1} via '{fn_label}' error:\n{tb}")
+        raise PreflightError(
+            f"Scene {scene_idx + 1} gagal dirender via '{fn_label}': {exc}\n{tb}"
+        ) from exc
 
-        if isinstance(raw, Image.Image):
-            img = raw.convert("RGB")
-        elif isinstance(raw, np.ndarray):
-            arr = raw
-            if arr.dtype != np.uint8:
-                arr = np.clip(arr, 0, 255).astype(np.uint8)
-            img = Image.fromarray(arr[:, :, :3], mode="RGB")
-        else:
-            img = _render_fallback_frame(scene_idx, global_t, headline)
 
-        if img.size != (WIDTH, HEIGHT):
-            img = img.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-        return img
-    except Exception as exc:  # noqa: BLE001
-        if scene_t < 0.05:
-            print(f"[RENDER] Warning scene {scene_idx + 1} error: {exc} (using fallback)")
-        return _render_fallback_frame(scene_idx, global_t, headline)
+def _check_frame_visual_richness(img: Image.Image) -> dict[str, float]:
+    """Compute Canny edge density & color variance on center ROI (y: 15%..72%)."""
+    arr = np.asarray(img.convert("RGB"), dtype=np.uint8)
+    y0 = int(HEIGHT * 0.15)
+    y1 = int(HEIGHT * 0.72)
+    roi = arr[y0:y1, :, :]
+    gray = cv2.cvtColor(roi, cv2.COLOR_RGB2GRAY)
+    edges = cv2.Canny(gray, 60, 160)
+    edge_density = float(np.count_nonzero(edges)) / float(edges.size)
+    color_std = float(np.std(roi.astype(np.float32)))
+    dyn_range = float(np.max(roi) - np.min(roi))
+    return {
+        "edge_density": edge_density,
+        "color_std": color_std,
+        "dyn_range": dyn_range,
+    }
+
+
+def run_preflight_check(
+    mod: Any,
+    aligned_scenes: list[dict[str, Any]],
+    storyboard_scenes: list[dict[str, Any]],
+) -> None:
+    """Fail-fast preflight: render t = duration * 0.5 for every scene & verify visual richness."""
+    print(f"[PREFLIGHT] Memeriksa {len(aligned_scenes)} adegan di t = duration * 0.5 (ROI y=15%..72%)...")
+    failures: list[str] = []
+
+    for sc in aligned_scenes:
+        s_idx = int(sc["index"])
+        s_start = float(sc["start"])
+        s_end = float(sc["end"])
+        s_dur = max(0.2, s_end - s_start)
+        s_total_frames = max(1, int(round(s_dur * FPS)))
+        mid_t = s_dur * 0.5
+        mid_frame_idx = int(s_total_frames * 0.5)
+        scene_data = (
+            dict(storyboard_scenes[s_idx])
+            if s_idx < len(storyboard_scenes) and isinstance(storyboard_scenes[s_idx], dict)
+            else {}
+        )
+        scene_data.setdefault("index", s_idx)
+        scene_data.setdefault("headline", str(sc.get("headline") or ""))
+        scene_data.setdefault("duration", s_dur)
+
+        # Exceptions propagate immediately with full traceback (no silent fallback)
+        img = _render_scene_frame(
+            mod=mod,
+            scene_idx=s_idx,
+            scene_t=mid_t,
+            scene_dur=s_dur,
+            global_t=s_start + mid_t,
+            frame_idx=mid_frame_idx,
+            total_scene_frames=s_total_frames,
+            scene_data=scene_data,
+        )
+        metrics = _check_frame_visual_richness(img)
+        ok = (
+            metrics["edge_density"] >= PREFLIGHT_MIN_EDGE_DENSITY
+            and metrics["color_std"] >= PREFLIGHT_MIN_COLOR_STD
+            and metrics["dyn_range"] >= PREFLIGHT_MIN_DYNAMIC_RANGE
+        )
+        tag = "OK" if ok else "FAIL"
+        print(
+            f"[PREFLIGHT] Scene {s_idx + 1}/{len(aligned_scenes)} {tag} | "
+            f"edge_density={metrics['edge_density']:.4f} | "
+            f"color_std={metrics['color_std']:.2f} | "
+            f"dyn_range={metrics['dyn_range']:.1f}"
+        )
+        if not ok:
+            failures.append(
+                f"Scene {s_idx + 1} terlalu polos/kosong "
+                f"(edge_density={metrics['edge_density']:.4f} < {PREFLIGHT_MIN_EDGE_DENSITY}, "
+                f"color_std={metrics['color_std']:.2f} < {PREFLIGHT_MIN_COLOR_STD}, "
+                f"dyn_range={metrics['dyn_range']:.1f} < {PREFLIGHT_MIN_DYNAMIC_RANGE})"
+            )
+
+    if failures:
+        raise PreflightError("Preflight visual quality gate gagal:\n- " + "\n- ".join(failures))
+    print("[PREFLIGHT] Semua adegan lolos uji visual!")
 
 
 def _render_cta_frame(t: float, total_cta: float) -> Image.Image:
@@ -311,7 +510,14 @@ def _mix_ambient_pad(narration_wav: Path, total_duration: float, out_wav: Path) 
 
     pad_peak = float(np.max(np.abs(pad))) or 1.0
     narr_rms = float(np.sqrt(np.mean(narr ** 2))) or 0.15
-    pad = (pad / pad_peak) * min(0.115, max(0.055, narr_rms * 0.42))
+    # Gentle ambient synth pad calibrated around ~10-12% peak / ~16-22% RMS behind narration
+    target_peak = min(0.12, max(0.08, narr_rms * 0.65))
+    pad = (pad / pad_peak) * target_peak
+    pad_rms = float(np.sqrt(np.mean(pad ** 2)))
+    print(
+        f"[RENDER] BGM ambient pad mixed | narr_rms={narr_rms:.4f} | "
+        f"pad_rms={pad_rms:.4f} | pad_peak={float(np.max(np.abs(pad))):.4f}"
+    )
 
     mixed = np.clip(narr + pad, -0.98, 0.98)
     pcm = (mixed * 32767.0).astype("<i2").tobytes()
@@ -357,12 +563,17 @@ def render_episode_video(
     narration_wav: Path,
     out_mp4: Path,
     preview_grid_path: Path | None = None,
+    storyboard_scenes: list[dict[str, Any]] | None = None,
 ) -> float:
-    """Render full 720x1280@24fps video and verify duration + size."""
+    """Preflight-validate custom_scenes.py, then render full 720x1280@24fps video."""
     alignment = json.loads(aligned_json.read_text(encoding="utf-8"))
     words = alignment["words"]
     scenes = alignment["scenes"]
     audio_duration = float(alignment["audio_duration"])
+    sb_scenes = storyboard_scenes or []
+
+    mod = _load_custom_module(custom_scenes_py)
+    run_preflight_check(mod, scenes, sb_scenes)
 
     if audio_duration < MIN_DURATION_TRIGGER:
         total_duration = TARGET_MIN_DURATION
@@ -381,7 +592,6 @@ def render_episode_video(
     mixed_wav = out_mp4.parent / "mixed_audio.wav"
     _mix_ambient_pad(narration_wav, total_duration, mixed_wav)
 
-    mod = _load_custom_module(custom_scenes_py)
     chunks = _build_subtitle_chunks(words, chunk_size=3)
     fonts = {
         "hud": _find_font(18, bold=True),
@@ -453,10 +663,30 @@ def render_episode_video(
                     scene_ptr += 1
                 sc = scenes[scene_ptr]
                 cur_scene_idx = int(sc["index"])
-                sc_t = max(0.0, gt - float(sc["start"]))
-                sc_dur = max(0.2, float(sc["end"]) - float(sc["start"]))
+                sc_start = float(sc["start"])
+                sc_dur = max(0.2, float(sc["end"]) - sc_start)
+                sc_t = max(0.0, gt - sc_start)
+                sc_total_frames = max(1, int(round(sc_dur * FPS)))
+                sc_frame_idx = min(sc_total_frames - 1, max(0, int(round(sc_t * FPS))))
                 headline = str(sc.get("headline") or "")
-                base = _render_scene_frame(mod, cur_scene_idx, sc_t, sc_dur, gt, headline)
+                sc_data = (
+                    dict(sb_scenes[cur_scene_idx])
+                    if cur_scene_idx < len(sb_scenes) and isinstance(sb_scenes[cur_scene_idx], dict)
+                    else {}
+                )
+                sc_data.setdefault("index", cur_scene_idx)
+                sc_data.setdefault("headline", headline)
+                sc_data.setdefault("duration", sc_dur)
+                base = _render_scene_frame(
+                    mod=mod,
+                    scene_idx=cur_scene_idx,
+                    scene_t=sc_t,
+                    scene_dur=sc_dur,
+                    global_t=gt,
+                    frame_idx=sc_frame_idx,
+                    total_scene_frames=sc_total_frames,
+                    scene_data=sc_data,
+                )
 
                 while chunk_ptr < len(chunks) and gt > float(chunks[chunk_ptr]["end"]) + 0.12:
                     chunk_ptr += 1

@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import sys
+import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -156,22 +157,55 @@ def main() -> int:
         mode = "B"
         custom_py_path = EPISODE_DIR / "custom_scenes.py"
         if storyboard is None or not custom_py_path.exists():
-            raise RuntimeError(
+            msg = (
                 f"Folder '{ep_name}' tidak punya video.mp4 dan tidak lengkap untuk Mode B "
                 "(butuh storyboard.json + custom_scenes.py)."
             )
-        print("[BRIDGE] Mode B terdeteksi -> TTS -> Whisper Align -> Render FFmpeg.")
-        scenes = extract_scenes(storyboard)
+            (WORK_DIR / "ERROR.log").write_text(msg + "\n", encoding="utf-8")
+            drive.upload_text(ep_id, "ERROR.log", msg + "\n")
+            print(f"[ERROR] {msg}")
+            return 1
+        print("[BRIDGE] Mode B terdeteksi -> TTS -> Whisper Align -> Preflight -> Render FFmpeg.")
+        try:
+            scenes = extract_scenes(storyboard)
+            sb_raw_scenes = (
+                storyboard.get("scenes")
+                if isinstance(storyboard, dict)
+                else (storyboard if isinstance(storyboard, list) else [])
+            ) or []
 
-        narr_wav = WORK_DIR / "narration_raw.wav"
-        _narr_dur, audio_status = generate_narration(scenes, narr_wav, gemini_api_key=gemini_key)
+            narr_wav = WORK_DIR / "narration_raw.wav"
+            _narr_dur, audio_status = generate_narration(scenes, narr_wav, gemini_api_key=gemini_key)
 
-        aligned_json = WORK_DIR / "aligned_words.json"
-        align_narration(narr_wav, scenes, aligned_json, model_size="base")
+            aligned_json = WORK_DIR / "aligned_words.json"
+            align_narration(narr_wav, scenes, aligned_json, model_size="base")
 
-        video_path = WORK_DIR / "video.mp4"
-        preview_grid = WORK_DIR / "preview_grid.png"
-        duration_sec = render_episode_video(custom_py_path, aligned_json, narr_wav, video_path, preview_grid)
+            video_path = WORK_DIR / "video.mp4"
+            preview_grid = WORK_DIR / "preview_grid.png"
+            duration_sec = render_episode_video(
+                custom_py_path,
+                aligned_json,
+                narr_wav,
+                video_path,
+                preview_grid,
+                storyboard_scenes=sb_raw_scenes,
+            )
+        except Exception as exc:  # noqa: BLE001
+            tb = traceback.format_exc()
+            error_text = (
+                f"Episode: {ep_name}\n"
+                f"Timestamp WIB: {datetime.now(WIB).isoformat()}\n"
+                f"Error: {type(exc).__name__}: {exc}\n\n"
+                f"Traceback:\n{tb}\n"
+            )
+            (WORK_DIR / "ERROR.log").write_text(error_text, encoding="utf-8")
+            print(f"[ERROR] ABORT sebelum upload ke Buffer/TikTok!\n{error_text}")
+            try:
+                drive.upload_text(ep_id, "ERROR.log", error_text)
+            except Exception as upload_exc:  # noqa: BLE001
+                print(f"[DRIVE] Warning gagal upload ERROR.log: {upload_exc}")
+            print("[BRIDGE] Folder dibiarkan di outbox/ dan TIDAK di-upload ke Buffer.")
+            return 1
 
     buffer_result = publish_video_to_all_channels(
         video_path=video_path,

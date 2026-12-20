@@ -91,22 +91,76 @@ class GDriveClient:
                 _status, done = downloader.next_chunk()
         return dest
 
+    def _find_file_in_folder(self, folder_id: str, filename: str) -> str | None:
+        safe_name = filename.replace("'", "\\'")
+        query = (
+            f"'{folder_id}' in parents and name = '{safe_name}' "
+            "and trashed = false"
+        )
+        res = (
+            self.service.files()
+            .list(
+                q=query,
+                fields="files(id, name)",
+                pageSize=5,
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True,
+            )
+            .execute()
+        )
+        files = res.get("files") or []
+        return str(files[0]["id"]) if files else None
+
+    def _upload_file_safe(self, folder_id: str, filename: str, local_path: Path, mimetype: str) -> str:
+        from googleapiclient.errors import HttpError
+
+        media = MediaFileUpload(str(local_path), mimetype=mimetype, resumable=False)
+        existing_id = self._find_file_in_folder(folder_id, filename)
+        try:
+            if existing_id:
+                updated = (
+                    self.service.files()
+                    .update(
+                        fileId=existing_id,
+                        media_body=media,
+                        fields="id",
+                        supportsAllDrives=True,
+                    )
+                    .execute()
+                )
+                return str(updated["id"])
+            created = (
+                self.service.files()
+                .create(
+                    body={"name": filename, "parents": [folder_id]},
+                    media_body=media,
+                    fields="id",
+                    supportsAllDrives=True,
+                )
+                .execute()
+            )
+            return str(created["id"])
+        except HttpError as exc:
+            if exc.resp.status == 403 and "storageQuotaExceeded" in str(exc):
+                print(
+                    f"[DRIVE] Warning: gagal upload '{filename}' karena kuota Service Account "
+                    "(My Drive personal tidak memberi storage quota ke SA). "
+                    f"Salinan tetap tersimpan lokal di {local_path} & artifact GitHub Actions."
+                )
+                return ""
+            raise
+
     def upload_json(self, folder_id: str, filename: str, data: dict[str, Any]) -> str:
         tmp = Path("work") / filename
         tmp.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        media = MediaFileUpload(str(tmp), mimetype="application/json", resumable=False)
-        created = (
-            self.service.files()
-            .create(
-                body={"name": filename, "parents": [folder_id]},
-                media_body=media,
-                fields="id",
-                supportsAllDrives=True,
-            )
-            .execute()
-        )
-        return str(created["id"])
+        return self._upload_file_safe(folder_id, filename, tmp, "application/json")
+
+    def upload_text(self, folder_id: str, filename: str, text: str) -> str:
+        tmp = Path("work") / filename
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(text, encoding="utf-8")
+        return self._upload_file_safe(folder_id, filename, tmp, "text/plain")
 
     def move_folder(self, folder_id: str, old_parent_id: str, new_parent_id: str) -> None:
         self.service.files().update(

@@ -84,6 +84,7 @@ jobs:
           path: |
             work/preview_grid.png
             work/buffer_result.json
+            work/ERROR.log
           if-no-files-found: ignore
           retention-days: 7
 
