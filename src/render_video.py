@@ -24,7 +24,7 @@ TARGET_MIN_DURATION = 61.0
 MAX_FILE_BYTES = 40 * 1024 * 1024
 HIGHLIGHT_COLOR = (255, 232, 82)  # #FFE852
 TEXT_COLOR = (255, 255, 255)
-ACCENT_CYAN = (82, 224, 255)
+MAX_SUBTITLE_WIDTH_RATIO = 0.86
 
 # Preflight visual richness thresholds on center ROI (y: 15%..72%)
 PREFLIGHT_MIN_EDGE_DENSITY = 0.003
@@ -408,65 +408,131 @@ def _build_subtitle_chunks(words: list[dict[str, Any]], chunk_size: int = 3) -> 
     return chunks
 
 
+def _layout_subtitle(
+    draw: ImageDraw.ImageDraw,
+    sub_words: list[dict[str, Any]],
+    max_text_w: float,
+    font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont],
+) -> tuple[list[list[dict[str, Any]]], ImageFont.FreeTypeFont | ImageFont.ImageFont, int]:
+    """Fit 2-3 karaoke words within max_text_w by shrinking font or wrapping into 2 lines."""
+
+    def _get_font(sz: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+        if sz not in font_cache:
+            font_cache[sz] = _find_font(sz, bold=True)
+        return font_cache[sz]
+
+    def _line_width(words_line: list[dict[str, Any]], font: ImageFont.FreeTypeFont | ImageFont.ImageFont) -> float:
+        sp = draw.textlength(" ", font=font)
+        return sum(draw.textlength(w["word"], font=font) for w in words_line) + sp * max(0, len(words_line) - 1)
+
+    # 1) Prefer single line with gentle font shrinking (38 -> 28)
+    for sz in (38, 34, 30, 28):
+        fnt = _get_font(sz)
+        if _line_width(sub_words, fnt) <= max_text_w:
+            return [sub_words], fnt, sz
+
+    # 2) Wrap into 2 balanced lines if more than 1 word
+    if len(sub_words) >= 2:
+        best_split = 1
+        best_balance = float("inf")
+        for split_idx in range(1, len(sub_words)):
+            len_a = sum(len(w["word"]) for w in sub_words[:split_idx])
+            len_b = sum(len(w["word"]) for w in sub_words[split_idx:])
+            diff = abs(len_a - len_b)
+            if diff < best_balance:
+                best_balance = diff
+                best_split = split_idx
+        lines = [sub_words[:best_split], sub_words[best_split:]]
+        for sz in (34, 30, 28, 26, 24, 22, 20):
+            fnt = _get_font(sz)
+            if max(_line_width(ln, fnt) for ln in lines) <= max_text_w:
+                return lines, fnt, sz
+        return lines, _get_font(20), 20
+
+    # 3) Single very long word fallback: shrink until it fits
+    for sz in (26, 24, 22, 20, 18):
+        fnt = _get_font(sz)
+        if _line_width(sub_words, fnt) <= max_text_w:
+            return [sub_words], fnt, sz
+    return [sub_words], _get_font(18), 18
+
+
 def _draw_overlays(
     img: Image.Image,
-    scene_idx: int,
-    total_scenes: int,
     global_t: float,
-    total_duration: float,
     headline: str,
     active_chunk: dict[str, Any] | None,
     fonts: dict[str, ImageFont.FreeTypeFont | ImageFont.ImageFont],
+    sub_font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont],
     show_cta_badge: bool = False,
 ) -> Image.Image:
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay, "RGBA")
 
-    # Top subtle gradient scrim
-    for y in range(0, 170, 4):
-        alpha = int(145 * (1.0 - y / 170.0))
+    # Subtle top gradient scrim for readability
+    for y in range(0, 130, 4):
+        alpha = int(125 * (1.0 - y / 130.0))
         draw.rectangle([0, y, WIDTH, y + 4], fill=(4, 8, 18, alpha))
 
-    # HUD telemetry top-left
-    draw.rounded_rectangle([24, 28, 250, 82], radius=12, fill=(8, 16, 32, 165), outline=(82, 224, 255, 130), width=1)
-    draw.text((38, 40), f"SCN {scene_idx + 1:02d}/{total_scenes:02d}  //  T+{global_t:04.1f}s", fill=ACCENT_CYAN, font=fonts["hud"])
-    bar_w = 196
-    fill_w = int(bar_w * min(1.0, global_t / max(0.1, total_duration)))
-    draw.rectangle([38, 66, 38 + bar_w, 72], fill=(255, 255, 255, 45))
-    draw.rectangle([38, 66, 38 + fill_w, 72], fill=HIGHLIGHT_COLOR)
+    # Single clean thin watermark top-right (hidden on CTA card so @colok_story never doubles)
+    if not show_cta_badge:
+        wm_font = fonts["wm"]
+        draw.text((WIDTH - 27, 37), "@colok_story", fill=(0, 0, 0, 140), font=wm_font, anchor="rt")
+        draw.text((WIDTH - 28, 36), "@colok_story", fill=(255, 255, 255, 190), font=wm_font, anchor="rt")
 
-    # Watermark top-right
-    draw.rounded_rectangle([WIDTH - 208, 28, WIDTH - 24, 72], radius=12, fill=(8, 16, 32, 165), outline=(255, 232, 82, 140), width=1)
-    draw.text((WIDTH - 116, 50), "@colok_story", fill=HIGHLIGHT_COLOR, font=fonts["wm"], anchor="mm")
-
-    # Dynamic scene headline
+    # Dynamic scene headline (top-left, clear of watermark)
     if not show_cta_badge and headline:
-        hl_text = headline.upper()[:34]
-        draw.rounded_rectangle([24, 98, WIDTH - 24, 142], radius=10, fill=(6, 12, 26, 145))
-        draw.text((40, 120), hl_text, fill=(235, 245, 255, 245), font=fonts["headline"], anchor="lm")
+        hl_text = headline.upper()[:30]
+        draw.text((29, 39), hl_text, fill=(0, 0, 0, 150), font=fonts["headline"], anchor="lt")
+        draw.text((28, 38), hl_text, fill=(235, 245, 255, 230), font=fonts["headline"], anchor="lt")
 
-    # Safe lower-zone 2-3 word karaoke subtitle
+    # Safe lower-zone 2-3 word karaoke subtitle (max 86% screen width, auto-shrink & 2-line wrap)
     if active_chunk:
         sub_words = active_chunk["words"]
-        font_sub = fonts["sub"]
-        space_w = draw.textlength(" ", font=font_sub)
-        widths = [draw.textlength(w["word"], font=font_sub) for w in sub_words]
-        total_w = sum(widths) + space_w * max(0, len(sub_words) - 1)
-        pad_x, pad_y = 28, 16
-        cy = int(HEIGHT * 0.74)
-        bx0 = max(20, int((WIDTH - total_w) / 2 - pad_x))
-        bx1 = min(WIDTH - 20, int((WIDTH + total_w) / 2 + pad_x))
-        by0, by1 = cy - 30 - pad_y, cy + 30 + pad_y
-        draw.rounded_rectangle([bx0, by0, bx1, by1], radius=22, fill=(6, 10, 22, 195), outline=(255, 255, 255, 38), width=1)
+        max_pill_w = int(WIDTH * MAX_SUBTITLE_WIDTH_RATIO)
+        margin_x = (WIDTH - max_pill_w) // 2
+        pad_x, pad_y = 22, 14
+        max_text_w = max_pill_w - pad_x * 2
 
-        cur_x = (WIDTH - total_w) / 2
-        for w, w_width in zip(sub_words, widths):
-            is_active = float(w["start"]) <= global_t <= float(w["end"]) + 0.06
-            color = HIGHLIGHT_COLOR if is_active else TEXT_COLOR
-            # Subtle dark shadow for crisp contrast
-            draw.text((cur_x + 2, cy + 2), w["word"], fill=(0, 0, 0, 210), font=font_sub, anchor="lm")
-            draw.text((cur_x, cy), w["word"], fill=color, font=font_sub, anchor="lm")
-            cur_x += w_width + space_w
+        lines, font_sub, font_sz = _layout_subtitle(draw, sub_words, max_text_w, sub_font_cache)
+        space_w = draw.textlength(" ", font=font_sub)
+
+        line_widths: list[float] = []
+        word_widths_per_line: list[list[float]] = []
+        for ln in lines:
+            ws = [draw.textlength(w["word"], font=font_sub) for w in ln]
+            word_widths_per_line.append(ws)
+            line_widths.append(sum(ws) + space_w * max(0, len(ln) - 1))
+
+        widest_line = min(max_text_w, max(line_widths))
+        line_h = int(font_sz * 1.28)
+        total_text_h = line_h * len(lines)
+        cy = int(HEIGHT * 0.74)
+
+        pill_w = min(max_pill_w, int(widest_line + pad_x * 2))
+        bx0 = max(margin_x, (WIDTH - pill_w) // 2)
+        bx1 = min(WIDTH - margin_x, bx0 + pill_w)
+        by0 = cy - total_text_h // 2 - pad_y
+        by1 = cy + (total_text_h - total_text_h // 2) + pad_y
+
+        draw.rounded_rectangle(
+            [bx0, by0, bx1, by1],
+            radius=20,
+            fill=(6, 10, 22, 190),
+            outline=(255, 255, 255, 36),
+            width=1,
+        )
+
+        first_line_cy = by0 + pad_y + line_h // 2
+        for l_idx, (ln, lw, ws) in enumerate(zip(lines, line_widths, word_widths_per_line)):
+            cur_y = first_line_cy + l_idx * line_h
+            cur_x = (WIDTH - lw) / 2.0
+            for w, w_width in zip(ln, ws):
+                is_active = float(w["start"]) <= global_t <= float(w["end"]) + 0.06
+                color = HIGHLIGHT_COLOR if is_active else TEXT_COLOR
+                draw.text((cur_x + 2, cur_y + 2), w["word"], fill=(0, 0, 0, 210), font=font_sub, anchor="lm")
+                draw.text((cur_x, cur_y), w["word"], fill=color, font=font_sub, anchor="lm")
+                cur_x += w_width + space_w
 
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
@@ -594,10 +660,11 @@ def render_episode_video(
 
     chunks = _build_subtitle_chunks(words, chunk_size=3)
     fonts = {
-        "hud": _find_font(18, bold=True),
-        "wm": _find_font(20, bold=True),
-        "headline": _find_font(22, bold=True),
-        "sub": _find_font(38, bold=True),
+        "wm": _find_font(19, bold=False),
+        "headline": _find_font(20, bold=True),
+    }
+    sub_font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont] = {
+        38: _find_font(38, bold=True),
     }
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -649,6 +716,9 @@ def render_episode_video(
     try:
         chunk_ptr = 0
         scene_ptr = 0
+        last_scene_ptr = -1
+        scene_start_gt = 0.0
+        scene_local_frame = 0
         for f_idx in range(total_frames):
             gt = f_idx / float(FPS)
             is_cta = gt >= cta_start and cta_duration > 0.25
@@ -656,18 +726,27 @@ def render_episode_video(
             if is_cta:
                 base = _render_cta_frame(gt - cta_start, cta_duration)
                 active_chunk = None
-                cur_scene_idx = len(scenes) - 1
                 headline = ""
             else:
                 while scene_ptr < len(scenes) - 1 and gt >= float(scenes[scene_ptr]["end"]):
                     scene_ptr += 1
                 sc = scenes[scene_ptr]
-                cur_scene_idx = int(sc["index"])
+                # Guarantee sequential 0..N-1 scene_idx and local t starting at 0.0 on each cut
+                cur_scene_idx = scene_ptr
                 sc_start = float(sc["start"])
                 sc_dur = max(0.2, float(sc["end"]) - sc_start)
-                sc_t = max(0.0, gt - sc_start)
+                if scene_ptr != last_scene_ptr:
+                    scene_start_gt = gt
+                    scene_local_frame = 0
+                    last_scene_ptr = scene_ptr
+                    print(
+                        f"[RENDER] Scene switch -> scene_idx={cur_scene_idx}/{len(scenes) - 1} | "
+                        f"gt={gt:.2f}s | local_t=0.00s | dur={sc_dur:.2f}s | headline='{sc.get('headline', '')}'"
+                    )
+                sc_t = max(0.0, gt - scene_start_gt)
                 sc_total_frames = max(1, int(round(sc_dur * FPS)))
-                sc_frame_idx = min(sc_total_frames - 1, max(0, int(round(sc_t * FPS))))
+                sc_frame_idx = min(sc_total_frames - 1, scene_local_frame)
+                scene_local_frame += 1
                 headline = str(sc.get("headline") or "")
                 sc_data = (
                     dict(sb_scenes[cur_scene_idx])
@@ -698,13 +777,11 @@ def render_episode_video(
 
             composited = _draw_overlays(
                 base,
-                cur_scene_idx,
-                len(scenes),
                 gt,
-                total_duration,
                 headline,
                 active_chunk,
                 fonts,
+                sub_font_cache,
                 show_cta_badge=is_cta,
             )
             proc.stdin.write(composited.tobytes())
