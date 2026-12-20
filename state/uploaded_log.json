@@ -94,5 +94,53 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 90.68,
     "timestamp_wib": "2026-12-20T16:07:27.092554+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b27acf215ed6f0fc06cac09",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 2,
+    "success_count": 1,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Menyentuh Aerogel: Asap Beku Paling Aneh di Bumi",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b27acf3c7a6e541bd2993e4"
+      }
+    ],
+    "results_by_service": {
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Menyentuh Aerogel: Asap Beku Paling Aneh di Bumi",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b27acf3c7a6e541bd2993e4"
+      }
+    },
+    "timestamp_utc": "2026-12-20T10:25:01.787372+00:00",
+    "folder_name": "video_0005",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 85.19,
+    "timestamp_wib": "2026-12-20T17:25:01.787400+07:00"
   }
 ]
