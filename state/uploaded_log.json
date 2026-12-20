@@ -238,5 +238,53 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 86.27,
     "timestamp_wib": "2026-12-20T21:26:46.530772+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2803514068b6b35bd4053f",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 2,
+    "success_count": 1,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Masuk ke DNA & Mesin Nano Sel: 3 Miliar Huruf Kehidupan",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28035278d95f3ab2fef571"
+      }
+    ],
+    "results_by_service": {
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Masuk ke DNA & Mesin Nano Sel: 3 Miliar Huruf Kehidupan",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28035278d95f3ab2fef571"
+      }
+    },
+    "timestamp_utc": "2026-12-20T16:33:33.116354+00:00",
+    "folder_name": "video_0008",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 85.95,
+    "timestamp_wib": "2026-12-20T23:33:33.116382+07:00"
   }
 ]
