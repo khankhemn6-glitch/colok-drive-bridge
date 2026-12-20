@@ -1,0 +1,16 @@
+.env
+.env.*
+work/
+tmp/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.mp4
+*.wav
+*.mp3
+*.png
+service-account*.json
+*credentials*.json
+.DS_Store
+Thumbs.db

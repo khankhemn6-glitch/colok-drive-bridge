@@ -1,0 +1,102 @@
+name: Drive to Buffer Bridge
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder_name:
+        description: "Nama folder spesifik di ColokStory_Auto/outbox/ (kosong = scan folder tertua dengan READY.flag)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Set 'true' untuk tes tanpa publish ke Buffer dan tanpa pindah folder Drive"
+        required: false
+        type: string
+        default: "false"
+
+concurrency:
+  group: colok-drive-bridge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: Cache faster-whisper models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-faster-whisper-base-v1
+          restore-keys: |
+            hf-faster-whisper-
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run bridge worker
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GDRIVE_OUTBOX_FOLDER_ID: ${{ secrets.GDRIVE_OUTBOX_FOLDER_ID }}
+          GDRIVE_UPLOADED_FOLDER_ID: ${{ secrets.GDRIVE_UPLOADED_FOLDER_ID }}
+        run: |
+          python src/bridge_worker.py \
+            --folder-name "${{ inputs.folder_name }}" \
+            --dry-run "${{ inputs.dry_run }}"
+
+      - name: Upload preview artifact if present
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-preview-${{ github.run_id }}
+          path: |
+            work/preview_grid.png
+            work/buffer_result.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Commit updated state back to main
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "chore(state): update bridge log and buffer config [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
