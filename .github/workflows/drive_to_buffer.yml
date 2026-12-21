@@ -82,7 +82,14 @@ jobs:
           pip install -r requirements.txt
           playwright install chromium --with-deps
 
+      - name: Run 3D WebGL SwiftShader selftest (dry-run)
+        if: inputs.dry_run == 'true' && inputs.backfill_missing != 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python src/render_3d.py --selftest
+
       - name: Run bridge worker
+        if: inputs.dry_run != 'true' || inputs.folder_name != '' || inputs.backfill_missing == 'true'
         env:
           PYTHONUNBUFFERED: "1"
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}

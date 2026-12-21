@@ -1098,6 +1098,7 @@ def render_episode_video(
 
     proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE)
     assert proc.stdin is not None
+    render_failed = False
     try:
         chunk_ptr = 0
         scene_ptr = 0
@@ -1191,9 +1192,19 @@ def render_episode_video(
             if f_idx in preview_indices:
                 preview_frames.append(composited.copy())
         proc.stdin.close()
+    except Exception:
+        render_failed = True
+        raise
     finally:
+        if not proc.stdin.closed:
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+        if render_failed:
+            proc.kill()
         ret = proc.wait()
-        if ret != 0:
+        if not render_failed and ret != 0:
             raise RuntimeError(f"FFmpeg encode gagal (exit code {ret}).")
 
     if preview_grid_path and preview_frames:

@@ -19,7 +19,7 @@ from publish_buffer import (
     introspect_post_metadata_schema,
     publish_video_to_all_channels,
 )
-from render_3d import render_episode_video_3d, run_selftest as run_3d_selftest
+from render_3d import render_episode_video_3d
 from render_video import render_episode_video
 from tts_engine import extract_scenes, generate_narration
 
@@ -118,9 +118,6 @@ def main() -> int:
     drive = GDriveClient(sa_json)
     folder, files = _select_episode_folder(drive, outbox_id, folder_name)
     if not folder:
-        if dry_run:
-            print("[BRIDGE] Menjalankan selftest 3D Three.js + Playwright SwiftShader...")
-            run_3d_selftest()
         print("[DRIVE] Tidak ada folder siap (READY.flag) di outbox/. Exit 0.")
         return 0
 
