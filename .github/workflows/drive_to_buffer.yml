@@ -29,7 +29,7 @@ permissions:
 jobs:
   bridge:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -59,6 +59,14 @@ jobs:
           restore-keys: |
             hf-faster-whisper-
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pw-chromium-${{ runner.os }}-
+
       - name: Install FFmpeg and condensed fonts
         run: |
           sudo apt-get update -qq
@@ -72,6 +80,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          playwright install chromium --with-deps
 
       - name: Run bridge worker
         env:
@@ -96,6 +105,7 @@ jobs:
           name: episode-preview-${{ github.run_id }}
           path: |
             work/preview_grid.png
+            work/preview_3d_selftest.png
             work/buffer_result.json
             work/backfill_summary.json
             work/ERROR.log

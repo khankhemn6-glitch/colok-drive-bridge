@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Colok 3D Toon Harness</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 720px;
+      height: 1280px;
+      overflow: hidden;
+      background: #000;
+    }
+    canvas {
+      display: block;
+      width: 720px;
+      height: 1280px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="720" height="1280"></canvas>
+  <script src="./vendor/three.min.js"></script>
+  <script src="./kit_3d.js"></script>
+  <script>
+    (function () {
+      const WIDTH = 720;
+      const HEIGHT = 1280;
+      const canvas = document.getElementById("stage");
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        alpha: false,
+      });
+      renderer.setPixelRatio(1);
+      renderer.setSize(WIDTH, HEIGHT, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, WIDTH / HEIGHT, 0.1, 200);
+      camera.position.set(0, 3, 10);
+      camera.lookAt(0, 1.5, 0);
+
+      let currentSceneIdx = -1;
+      let currentState = null;
+
+      window.__colok3d = {
+        webglInfo: function () {
+          const gl = renderer.getContext();
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          return {
+            vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+            renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+            version: gl.getParameter(gl.VERSION),
+          };
+        },
+        reset: function () {
+          currentSceneIdx = -1;
+          currentState = null;
+          window.kit.clearScene(scene);
+        },
+        buildAndRender: function (sceneIdx, t, duration, sceneData) {
+          if (typeof window.buildScene !== "function") {
+            throw new Error("custom_scenes.js must define window.buildScene(sceneIdx, THREE, kit, scene, camera, sceneData)");
+          }
+          if (typeof window.updateScene !== "function") {
+            throw new Error("custom_scenes.js must define window.updateScene(sceneIdx, t, duration, THREE, kit, scene, camera, sceneData, state)");
+          }
+          if (sceneIdx !== currentSceneIdx) {
+            window.kit.clearScene(scene);
+            currentSceneIdx = sceneIdx;
+            currentState = window.buildScene(sceneIdx, THREE, window.kit, scene, camera, sceneData || {}) || {};
+          }
+          window.updateScene(sceneIdx, t, duration, THREE, window.kit, scene, camera, sceneData || {}, currentState);
+          renderer.render(scene, camera);
+          return canvas.toDataURL("image/png");
+        },
+        renderAt: function (sceneIdx, t, duration, sceneData) {
+          return this.buildAndRender(sceneIdx, t, duration, sceneData);
+        },
+      };
+    })();
+  </script>
+</body>
+</html>

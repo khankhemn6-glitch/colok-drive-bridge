@@ -19,6 +19,7 @@ from publish_buffer import (
     introspect_post_metadata_schema,
     publish_video_to_all_channels,
 )
+from render_3d import render_episode_video_3d, run_selftest as run_3d_selftest
 from render_video import render_episode_video
 from tts_engine import extract_scenes, generate_narration
 
@@ -110,13 +111,16 @@ def main() -> int:
         print("[ERROR] GDRIVE_SA_JSON, GDRIVE_OUTBOX_FOLDER_ID, atau GDRIVE_UPLOADED_FOLDER_ID belum diset.")
         return 1
 
-    # Always refresh channel cache & introspect schema during dry_run
+    # Always refresh channel cache, introspect schema, and run 3D WebGL selftest during dry_run when outbox empty
     if dry_run:
         _refresh_and_log_buffer(buffer_key)
 
     drive = GDriveClient(sa_json)
     folder, files = _select_episode_folder(drive, outbox_id, folder_name)
     if not folder:
+        if dry_run:
+            print("[BRIDGE] Menjalankan selftest 3D Three.js + Playwright SwiftShader...")
+            run_3d_selftest()
         print("[DRIVE] Tidak ada folder siap (READY.flag) di outbox/. Exit 0.")
         return 0
 
@@ -130,7 +134,7 @@ def main() -> int:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
 
     file_map = {f["name"]: f for f in files}
-    for fname in ("video.mp4", "caption.txt", "storyboard.json", "custom_scenes.py"):
+    for fname in ("video.mp4", "caption.txt", "storyboard.json", "custom_scenes.js", "custom_scenes.py"):
         if fname in file_map:
             print(f"[DRIVE] Downloading {fname}...")
             drive.download_file(file_map[fname]["id"], EPISODE_DIR / fname)
@@ -155,17 +159,21 @@ def main() -> int:
         print("[BRIDGE] Mode A terdeteksi (video.mp4 sudah ada) -> langsung cross-post.")
     else:
         mode = "B"
+        custom_js_path = EPISODE_DIR / "custom_scenes.js"
         custom_py_path = EPISODE_DIR / "custom_scenes.py"
-        if storyboard is None or not custom_py_path.exists():
+        has_3d = custom_js_path.exists()
+        has_2d = custom_py_path.exists()
+        if storyboard is None or not (has_3d or has_2d):
             msg = (
                 f"Folder '{ep_name}' tidak punya video.mp4 dan tidak lengkap untuk Mode B "
-                "(butuh storyboard.json + custom_scenes.py)."
+                "(butuh storyboard.json + custom_scenes.js atau custom_scenes.py)."
             )
             (WORK_DIR / "ERROR.log").write_text(msg + "\n", encoding="utf-8")
             drive.upload_text(ep_id, "ERROR.log", msg + "\n")
             print(f"[ERROR] {msg}")
             return 1
-        print("[BRIDGE] Mode B terdeteksi -> TTS -> Whisper Align -> Preflight -> Render FFmpeg.")
+        engine_label = "3D Three.js Toon" if has_3d else "2D Python"
+        print(f"[BRIDGE] Mode B ({engine_label}) terdeteksi -> TTS -> Whisper Align -> Preflight -> Render FFmpeg.")
         try:
             scenes = extract_scenes(storyboard)
             sb_raw_scenes = (
@@ -182,14 +190,26 @@ def main() -> int:
 
             video_path = WORK_DIR / "video.mp4"
             preview_grid = WORK_DIR / "preview_grid.png"
-            duration_sec = render_episode_video(
-                custom_py_path,
-                aligned_json,
-                narr_wav,
-                video_path,
-                preview_grid,
-                storyboard_scenes=sb_raw_scenes,
-            )
+            if has_3d:
+                mode = "B-3D"
+                duration_sec = render_episode_video_3d(
+                    custom_js_path,
+                    aligned_json,
+                    narr_wav,
+                    video_path,
+                    preview_grid,
+                    storyboard_scenes=sb_raw_scenes,
+                )
+            else:
+                mode = "B-2D"
+                duration_sec = render_episode_video(
+                    custom_py_path,
+                    aligned_json,
+                    narr_wav,
+                    video_path,
+                    preview_grid,
+                    storyboard_scenes=sb_raw_scenes,
+                )
         except Exception as exc:  # noqa: BLE001
             tb = traceback.format_exc()
             error_text = (
