@@ -334,5 +334,53 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 95.36,
     "timestamp_wib": "2026-12-21T08:05:25.236295+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b289dbacbd811272168d626",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 2,
+    "success_count": 2,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Masuk ke Mimpi & Tidur REM: Bioskop Rahasia di Otakmu",
+        "status": "published",
+        "post_id": "6b289dbb0a2e7b2b42b7e7e9"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b289dbdf2c012c1b79f3462"
+      }
+    ],
+    "results_by_service": {
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Masuk ke Mimpi & Tidur REM: Bioskop Rahasia di Otakmu",
+        "status": "published",
+        "post_id": "6b289dbb0a2e7b2b42b7e7e9"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b289dbdf2c012c1b79f3462"
+      }
+    },
+    "timestamp_utc": "2026-12-21T03:32:23.341342+00:00",
+    "folder_name": "video_0010",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 78.81,
+    "timestamp_wib": "2026-12-21T10:32:23.341374+07:00"
   }
 ]
