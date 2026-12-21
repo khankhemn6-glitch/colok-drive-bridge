@@ -59,10 +59,14 @@ jobs:
           restore-keys: |
             hf-faster-whisper-
 
-      - name: Install FFmpeg and fonts
+      - name: Install FFmpeg and condensed fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fonts-liberation
+          sudo mkdir -p /usr/share/fonts/truetype/custom
+          sudo curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf" -o /usr/share/fonts/truetype/custom/Anton-Regular.ttf || true
+          sudo curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf" -o /usr/share/fonts/truetype/custom/Oswald-Bold.ttf || true
+          sudo fc-cache -fv >/dev/null 2>&1 || true
 
       - name: Install Python dependencies
         run: |

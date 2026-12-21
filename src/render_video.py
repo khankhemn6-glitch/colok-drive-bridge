@@ -1,4 +1,7 @@
-"""Compositor: custom_scenes.py smart adapter + preflight quality gate + sci-fi HUD + karaoke subtitles + ambient pad."""
+"""Compositor (@zerohourodds flat-vector editorial style for @colok_story):
+custom_scenes.py smart adapter + OpenCV fail-fast preflight gate + dynamic meter box +
+scene overlay cards + mood tint & micro camera motion + borderless ALL-CAPS subtitles + ambient tension BGM.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +9,7 @@ import importlib.util
 import inspect
 import json
 import math
+import re
 import subprocess
 import traceback
 import wave
@@ -22,9 +26,26 @@ FPS = 24
 MIN_DURATION_TRIGGER = 60.5
 TARGET_MIN_DURATION = 61.0
 MAX_FILE_BYTES = 40 * 1024 * 1024
-HIGHLIGHT_COLOR = (255, 232, 82)  # #FFE852
-TEXT_COLOR = (255, 255, 255)
-MAX_SUBTITLE_WIDTH_RATIO = 0.86
+
+BRAND_HANDLE = "@colok_story"
+
+# @zerohourodds palette + cyan for science topics
+SUB_COLOR_DEFAULT = (255, 255, 255)
+SUB_COLOR_GOLD = (255, 179, 0)       # #FFB300
+SUB_COLOR_RED = (239, 68, 68)        # #EF4444
+METER_COLORS = {
+    "amber": (245, 158, 11),         # #F59E0B
+    "yellow": (245, 158, 11),
+    "gold": (255, 179, 0),
+    "green": (34, 197, 94),          # #22C55E
+    "red": (239, 68, 68),            # #EF4444
+    "cyan": (6, 182, 212),           # #06B6D4
+}
+PAPER_OFF_WHITE = (246, 241, 231, 248)  # #F6F1E7
+CARD_DARK = (18, 22, 30, 220)
+INK_DARK = (24, 24, 28, 255)
+INK_MUTED = (78, 82, 92, 255)
+MAX_SUBTITLE_WIDTH_RATIO = 0.84
 
 # Preflight visual richness thresholds on center ROI (y: 15%..72%)
 PREFLIGHT_MIN_EDGE_DENSITY = 0.003
@@ -36,26 +57,64 @@ class PreflightError(RuntimeError):
     """Raised when custom_scenes.py fails contract execution or visual richness check."""
 
 
-def _find_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = (
-        [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-            "C:/Windows/Fonts/arialbd.ttf",
-            "C:/Windows/Fonts/segoeuib.ttf",
-        ]
-        if bold
-        else [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-            "C:/Windows/Fonts/arial.ttf",
-            "C:/Windows/Fonts/segoeui.ttf",
-        ]
-    )
+def _find_font(size: int, bold: bool = True, condensed: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates: list[str] = []
+    if condensed:
+        candidates.extend(
+            [
+                "/usr/share/fonts/truetype/custom/Anton-Regular.ttf",
+                "/usr/share/fonts/truetype/custom/Oswald-Bold.ttf",
+                "C:/Windows/Fonts/impact.ttf",
+                "C:/Windows/Fonts/arialnb.ttf",
+            ]
+        )
+    if bold:
+        candidates.extend(
+            [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                "C:/Windows/Fonts/arialbd.ttf",
+                "C:/Windows/Fonts/segoeuib.ttf",
+            ]
+        )
+    else:
+        candidates.extend(
+            [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "C:/Windows/Fonts/arial.ttf",
+                "C:/Windows/Fonts/segoeui.ttf",
+            ]
+        )
     for path in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(path, size=size)
+            try:
+                return ImageFont.truetype(path, size=size)
+            except OSError:
+                continue
     return ImageFont.load_default()
+
+
+def _parse_color(value: str | None, fallback: tuple[int, int, int] = (245, 158, 11)) -> tuple[int, int, int]:
+    if not value:
+        return fallback
+    low = str(value).strip().lower()
+    if low in METER_COLORS:
+        return METER_COLORS[low]
+    if low.startswith("#") and len(low) in (4, 7):
+        h = low[1:]
+        if len(h) == 3:
+            h = "".join(ch * 2 for ch in h)
+        try:
+            return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+        except ValueError:
+            return fallback
+    return fallback
+
+
+def _ease_out_cubic(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return 1.0 - (1.0 - x) ** 3
 
 
 def _load_custom_module(module_path: Path) -> Any:
@@ -118,7 +177,6 @@ def _call_with_smart_adapter(
     has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
     has_var_pos = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params)
 
-    # First pass: match parameter names cleanly (respecting positional-only)
     pos_args: list[Any] = []
     kw_args: dict[str, Any] = {}
     missing_required: list[str] = []
@@ -139,7 +197,6 @@ def _call_with_smart_adapter(
             return fn(**{**kwargs_pool, **kw_args})
         return fn(*pos_args, **kw_args)
 
-    # Second pass: fallback to canonical positional contracts when names differ
     positional_candidates = [
         [scene_idx, scene_t, scene_dur, WIDTH, HEIGHT, kwargs_pool["scene_data"]],
         [scene_t, scene_dur, WIDTH, HEIGHT],
@@ -148,8 +205,16 @@ def _call_with_smart_adapter(
         [kwargs_pool["progress"], WIDTH, HEIGHT],
     ]
     last_type_err: Exception | None = None
+    req_count = len(
+        [
+            p
+            for p in params
+            if p.default is inspect.Parameter.empty
+            and p.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+        ]
+    )
     for cand in positional_candidates:
-        if not has_var_pos and len(cand) < len([p for p in params if p.default is inspect.Parameter.empty and p.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)]):
+        if not has_var_pos and len(cand) < req_count:
             continue
         try:
             call_args = cand if has_var_pos else cand[: len(params)]
@@ -199,14 +264,12 @@ def _render_scene_frame(
 ) -> Image.Image:
     progress = min(1.0, max(0.0, scene_t / max(0.001, scene_dur)))
     kwargs_pool: dict[str, Any] = {
-        # Scene identifiers
         "scene_idx": scene_idx,
         "scene_index": scene_idx,
         "scene_id": scene_idx,
         "sc_idx": scene_idx,
         "idx": scene_idx,
         "scene_num": scene_idx + 1,
-        # Frame counters
         "frame_idx": frame_idx,
         "frame_index": frame_idx,
         "f_idx": frame_idx,
@@ -215,7 +278,6 @@ def _render_scene_frame(
         "num_frames": max(1, total_scene_frames),
         "n_frames": max(1, total_scene_frames),
         "frame_count": max(1, total_scene_frames),
-        # Timing
         "t": scene_t,
         "local_t": scene_t,
         "scene_t": scene_t,
@@ -233,7 +295,6 @@ def _render_scene_frame(
         "prog": progress,
         "p": progress,
         "u": progress,
-        # Canvas geometry
         "width": WIDTH,
         "W": WIDTH,
         "w": WIDTH,
@@ -243,7 +304,6 @@ def _render_scene_frame(
         "size": (WIDTH, HEIGHT),
         "fps": FPS,
         "FPS": FPS,
-        # Scene metadata
         "scene_data": scene_data,
         "scene": scene_data,
         "data": scene_data,
@@ -310,7 +370,6 @@ def run_preflight_check(
         scene_data.setdefault("headline", str(sc.get("headline") or ""))
         scene_data.setdefault("duration", s_dur)
 
-        # Exceptions propagate immediately with full traceback (no silent fallback)
         img = _render_scene_frame(
             mod=mod,
             scene_idx=s_idx,
@@ -347,48 +406,302 @@ def run_preflight_check(
     print("[PREFLIGHT] Semua adegan lolos uji visual!")
 
 
-def _render_cta_frame(t: float, total_cta: float) -> Image.Image:
-    """Animated closing card @colok_story appended at the end if audio < 60.5s."""
-    prog = min(1.0, max(0.0, t / max(0.1, total_cta)))
-    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
-    cx, cy = WIDTH * 0.5, HEIGHT * 0.48
-    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-    glow = np.exp(-dist / (290.0 + 40.0 * math.sin(t * 2.5)))
-    r = np.clip(8 + 20 * glow, 0, 255)
-    g = np.clip(18 + 65 * glow, 0, 255)
-    b = np.clip(38 + 125 * glow, 0, 255)
-    img = Image.fromarray(np.stack([r, g, b], axis=-1).astype(np.uint8), mode="RGB")
-    draw = ImageDraw.Draw(img, "RGBA")
+def _apply_micro_camera(img: Image.Image, progress: float, scene_idx: int) -> Image.Image:
+    """Gentle 1.00 -> 1.03 zoom with subtle horizontal drift so static art feels alive."""
+    zoom = 1.0 + 0.03 * max(0.0, min(1.0, progress))
+    crop_w = WIDTH / zoom
+    crop_h = HEIGHT / zoom
+    pan_dir = 1.0 if scene_idx % 2 == 0 else -1.0
+    max_shift_x = max(0.0, (WIDTH - crop_w) * 0.5)
+    dx = max_shift_x * pan_dir * (progress - 0.5) * 1.4
+    x0 = (WIDTH - crop_w) * 0.5 + dx
+    y0 = (HEIGHT - crop_h) * 0.5
+    x0 = max(0.0, min(WIDTH - crop_w, x0))
+    y0 = max(0.0, min(HEIGHT - crop_h, y0))
+    return img.crop((x0, y0, x0 + crop_w, y0 + crop_h)).resize((WIDTH, HEIGHT), Image.Resampling.BILINEAR)
 
-    # Concentric radar rings
-    for i in range(3):
-        rad = 120 + i * 55 + 14 * math.sin(t * 2.2 - i * 0.9)
-        alpha = max(30, int(130 - i * 32))
-        draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=(82, 224, 255, alpha), width=2)
 
-    title_font = _find_font(54, bold=True)
-    sub_font = _find_font(28, bold=True)
-    body_font = _find_font(24, bold=False)
-
-    draw.text((WIDTH // 2, int(HEIGHT * 0.43)), "@colok_story", fill=HIGHLIGHT_COLOR, font=title_font, anchor="mm")
-    draw.text(
-        (WIDTH // 2, int(HEIGHT * 0.50)),
-        "EKSPEDISI SAINS BERIKUTNYA",
-        fill=(255, 255, 255, 240),
-        font=sub_font,
-        anchor="mm",
-    )
-    draw.text(
-        (WIDTH // 2, int(HEIGHT * 0.56)),
-        "Follow biar nggak ketinggalan fenomena baru!",
-        fill=(200, 225, 255, int(180 + 70 * prog)),
-        font=body_font,
-        anchor="mm",
-    )
+def _apply_mood_tint(img: Image.Image, mood_tint: str, global_t: float, danger_vignette_mask: np.ndarray) -> Image.Image:
+    if mood_tint == "danger_red":
+        pulse = 0.55 + 0.45 * math.sin(global_t * 3.8)
+        arr = np.asarray(img, dtype=np.float32)
+        alpha = danger_vignette_mask * (0.14 + 0.14 * pulse)
+        red = np.array([220.0, 34.0, 34.0], dtype=np.float32)
+        blended = arr * (1.0 - alpha[..., None]) + red * alpha[..., None]
+        return Image.fromarray(np.clip(blended, 0, 255).astype(np.uint8), mode="RGB")
+    if mood_tint == "night_dark":
+        tint = Image.new("RGBA", (WIDTH, HEIGHT), (8, 12, 26, 72))
+        return Image.alpha_composite(img.convert("RGBA"), tint).convert("RGB")
     return img
 
 
+def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, max_w: float) -> list[str]:
+    words = (text or "").split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = words[0]
+    for word in words[1:]:
+        cand = f"{cur} {word}"
+        if draw.textlength(cand, font=font) <= max_w:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = word
+    lines.append(cur)
+    return lines
+
+
+def _draw_meter_box(
+    draw: ImageDraw.ImageDraw,
+    meter: dict[str, Any],
+    scene_t: float,
+    prev_val: float | None,
+    fonts: dict[str, Any],
+) -> None:
+    """Dynamic Meter Box top-right: x 74%..95%, y 4%..11%."""
+    bx0, by0 = int(WIDTH * 0.74), int(HEIGHT * 0.04)
+    bx1, by1 = int(WIDTH * 0.95), int(HEIGHT * 0.112)
+    accent = _parse_color(meter.get("color"), METER_COLORS["amber"])
+    label = str(meter.get("label") or "STATUS").upper()[:12]
+
+    # Parse numeric target for smooth counter transition
+    raw_val = meter.get("value", "")
+    suffix = str(meter.get("suffix") or meter.get("unit") or "")
+    target_num: float | None = None
+    if isinstance(raw_val, (int, float)):
+        target_num = float(raw_val)
+        if not suffix:
+            suffix = "%"
+    elif isinstance(raw_val, str):
+        m = re.match(r"^\s*(-?\d+(?:\.\d+)?)\s*(.*)$", raw_val)
+        if m:
+            target_num = float(m.group(1))
+            if not suffix:
+                suffix = m.group(2).strip()
+
+    start_num = meter.get("from")
+    if isinstance(start_num, (int, float)):
+        start_val = float(start_num)
+    elif prev_val is not None:
+        start_val = prev_val
+    else:
+        start_val = target_num if target_num is not None else 0.0
+
+    prog = _ease_out_cubic(scene_t / 0.95)
+    if target_num is not None:
+        cur_num = start_val + (target_num - start_val) * prog
+        if abs(target_num - round(target_num)) < 1e-3:
+            display_val = f"{int(round(cur_num))}{suffix}"
+        else:
+            display_val = f"{cur_num:.1f}{suffix}"
+    else:
+        display_val = str(raw_val)[:7]
+
+    trend = str(meter.get("trend") or "").lower()
+    if not trend and target_num is not None:
+        if target_num > start_val + 0.01:
+            trend = "up"
+        elif target_num < start_val - 0.01:
+            trend = "down"
+
+    # Soft shadow + rounded box
+    draw.rounded_rectangle([bx0 + 3, by0 + 4, bx1 + 3, by1 + 4], radius=14, fill=(0, 0, 0, 95))
+    draw.rounded_rectangle([bx0, by0, bx1, by1], radius=14, fill=CARD_DARK, outline=(*accent, 245), width=3)
+
+    cx = (bx0 + bx1) // 2
+    draw.text((cx, by0 + 18), label, fill=(215, 222, 232, 235), font=fonts["meter_label"], anchor="mm")
+
+    val_font = fonts["meter_val"]
+    val_w = draw.textlength(display_val, font=val_font)
+    arrow_w = 18 if trend in ("up", "down") else 0
+    total_w = val_w + (arrow_w + 6 if arrow_w else 0)
+    vx = cx - total_w / 2.0
+    vy = by0 + 57
+
+    draw.text((vx, vy), display_val, fill=(*accent, 255), font=val_font, anchor="lm")
+
+    if trend in ("up", "down"):
+        ax = vx + val_w + 13
+        if trend == "up":
+            tri = [(ax, vy - 8), (ax - 8, vy + 7), (ax + 8, vy + 7)]
+        else:
+            tri = [(ax, vy + 8), (ax - 8, vy - 7), (ax + 8, vy - 7)]
+        draw.polygon(tri, fill=(*accent, 255))
+
+
+def _normalize_overlays(raw_overlay: Any) -> list[dict[str, Any]]:
+    if not raw_overlay:
+        return []
+    if isinstance(raw_overlay, list):
+        return [o for o in raw_overlay if isinstance(o, dict)]
+    if isinstance(raw_overlay, dict):
+        if "type" in raw_overlay:
+            return [raw_overlay]
+        items: list[dict[str, Any]] = []
+        for k in ("opening_banner", "character_card", "fact_pill", "rule_card"):
+            if isinstance(raw_overlay.get(k), dict):
+                item = dict(raw_overlay[k])
+                item.setdefault("type", k)
+                items.append(item)
+        return items
+    return []
+
+
+def _draw_opening_banner(draw: ImageDraw.ImageDraw, ov: dict[str, Any], scene_t: float, fonts: dict[str, Any]) -> None:
+    pop = _ease_out_cubic(scene_t / 0.35)
+    offset_y = int((1.0 - pop) * -28)
+    alpha_mul = pop
+
+    ribbon = str(ov.get("ribbon") or ov.get("top_label") or "").upper()
+    part = str(ov.get("part") or ov.get("title") or "").upper()
+    time_badge = str(ov.get("time_badge") or ov.get("subtitle") or "").upper()
+
+    cx = int(WIDTH * 0.50)
+    top_y = int(HEIGHT * 0.145) + offset_y
+
+    if ribbon:
+        rw = min(WIDTH - 120, int(draw.textlength(ribbon, font=fonts["pill"]) + 44))
+        draw.rounded_rectangle(
+            [cx - rw // 2, top_y, cx + rw // 2, top_y + 34],
+            radius=8,
+            fill=(220, 38, 38, int(248 * alpha_mul)),
+        )
+        draw.text((cx, top_y + 17), ribbon, fill=(255, 255, 255, int(255 * alpha_mul)), font=fonts["pill"], anchor="mm")
+        top_y += 40
+
+    if part:
+        pw = min(int(WIDTH * 0.84), max(260, int(draw.textlength(part, font=fonts["banner_part"]) + 56)))
+        ph = 66
+        draw.rounded_rectangle(
+            [cx - pw // 2 + 4, top_y + 5, cx + pw // 2 + 4, top_y + ph + 5],
+            radius=12,
+            fill=(0, 0, 0, int(90 * alpha_mul)),
+        )
+        draw.rounded_rectangle(
+            [cx - pw // 2, top_y, cx + pw // 2, top_y + ph],
+            radius=12,
+            fill=(246, 241, 231, int(252 * alpha_mul)),
+        )
+        draw.text((cx, top_y + ph // 2), part, fill=(24, 24, 28, int(255 * alpha_mul)), font=fonts["banner_part"], anchor="mm")
+        top_y += ph + 10
+
+    if time_badge:
+        tw = min(int(WIDTH * 0.78), int(draw.textlength(time_badge, font=fonts["pill"]) + 38))
+        draw.rounded_rectangle(
+            [cx - tw // 2, top_y, cx + tw // 2, top_y + 32],
+            radius=16,
+            fill=(20, 24, 34, int(235 * alpha_mul)),
+        )
+        draw.text((cx, top_y + 16), time_badge, fill=(255, 196, 54, int(255 * alpha_mul)), font=fonts["pill"], anchor="mm")
+
+
+def _draw_character_card(draw: ImageDraw.ImageDraw, ov: dict[str, Any], scene_t: float, fonts: dict[str, Any]) -> None:
+    pop = _ease_out_cubic(scene_t / 0.35)
+    offset_x = int((1.0 - pop) * -36)
+    alpha = int(250 * pop)
+
+    title = str(ov.get("title") or ov.get("name") or "").upper()
+    subtitle = str(ov.get("subtitle") or ov.get("role") or "")
+    x0 = 28 + offset_x
+    y0 = int(HEIGHT * 0.05)
+    max_card_w = int(WIDTH * 0.66)
+    tw = draw.textlength(title, font=fonts["card_title"])
+    sw = draw.textlength(subtitle, font=fonts["card_sub"])
+    card_w = min(max_card_w, max(210, int(max(tw, sw) + 46)))
+    card_h = 78 if subtitle else 50
+
+    draw.rounded_rectangle([x0 + 4, y0 + 5, x0 + card_w + 4, y0 + card_h + 5], radius=10, fill=(0, 0, 0, int(85 * pop)))
+    draw.rounded_rectangle([x0, y0, x0 + card_w, y0 + card_h], radius=10, fill=(246, 241, 231, alpha))
+    # Red left accent stripe
+    draw.rounded_rectangle([x0, y0, x0 + 8, y0 + card_h], radius=4, fill=(239, 68, 68, int(255 * pop)))
+    draw.text((x0 + 22, y0 + 26), title[:30], fill=(24, 24, 28, alpha), font=fonts["card_title"], anchor="lm")
+    if subtitle:
+        draw.text((x0 + 22, y0 + 54), subtitle[:42], fill=(78, 82, 92, alpha), font=fonts["card_sub"], anchor="lm")
+
+
+def _draw_fact_pill(draw: ImageDraw.ImageDraw, ov: dict[str, Any], scene_t: float, has_meter: bool, fonts: dict[str, Any]) -> None:
+    pop = _ease_out_cubic(scene_t / 0.35)
+    offset_y = int((1.0 - pop) * -20)
+    alpha = int(250 * pop)
+
+    tag = str(ov.get("tag") or "FAKTA").upper()[:10]
+    text = str(ov.get("text") or ov.get("fact") or "").strip()
+    if not text:
+        return
+
+    x0 = 28
+    y0 = int(HEIGHT * (0.125 if has_meter else 0.05)) + offset_y
+    max_w = int(WIDTH * (0.68 if not has_meter else 0.88))
+
+    tag_font = fonts["pill"]
+    txt_font = fonts["fact_text"]
+    tag_w = int(draw.textlength(tag, font=tag_font) + 26)
+    max_body_w = max_w - tag_w - 28
+    lines = _wrap_text(draw, text, txt_font, max_body_w)[:2]
+    body_w = max((int(draw.textlength(ln, font=txt_font)) for ln in lines), default=80)
+    pill_w = min(max_w, tag_w + body_w + 30)
+    pill_h = 44 if len(lines) == 1 else 68
+
+    draw.rounded_rectangle([x0 + 3, y0 + 4, x0 + pill_w + 3, y0 + pill_h + 4], radius=pill_h // 2, fill=(0, 0, 0, int(85 * pop)))
+    draw.rounded_rectangle([x0, y0, x0 + pill_w, y0 + pill_h], radius=pill_h // 2, fill=(246, 241, 231, alpha))
+    draw.rounded_rectangle([x0 + 6, y0 + 6, x0 + tag_w, y0 + pill_h - 6], radius=(pill_h - 12) // 2, fill=(34, 197, 94, int(255 * pop)))
+    draw.text((x0 + 6 + (tag_w - 6) // 2, y0 + pill_h // 2), tag, fill=(255, 255, 255, alpha), font=tag_font, anchor="mm")
+
+    tx = x0 + tag_w + 14
+    if len(lines) == 1:
+        draw.text((tx, y0 + pill_h // 2), lines[0], fill=(24, 24, 28, alpha), font=txt_font, anchor="lm")
+    else:
+        draw.text((tx, y0 + 23), lines[0], fill=(24, 24, 28, alpha), font=txt_font, anchor="lm")
+        draw.text((tx, y0 + 47), lines[1], fill=(24, 24, 28, alpha), font=txt_font, anchor="lm")
+
+
+def _draw_rule_card(draw: ImageDraw.ImageDraw, ov: dict[str, Any], scene_t: float, fonts: dict[str, Any]) -> None:
+    pop = _ease_out_cubic(scene_t / 0.35)
+    offset_y = int((1.0 - pop) * 24)
+    alpha = int(252 * pop)
+
+    tag = str(ov.get("tag") or "ATURAN").upper()[:16]
+    headline = str(ov.get("headline") or ov.get("text") or "").upper()
+    hl_word = str(ov.get("highlight_word") or "").strip().upper()
+    if not headline:
+        return
+
+    card_w = int(WIDTH * 0.80)
+    x0 = (WIDTH - card_w) // 2
+    y0 = int(HEIGHT * 0.145) + offset_y
+    font_head = fonts["rule_head"]
+    lines = _wrap_text(draw, headline, font_head, card_w - 56)[:3]
+    line_h = 40
+    card_h = 56 + len(lines) * line_h + 20
+
+    # Soft drop shadow + off-white card
+    draw.rounded_rectangle([x0 + 6, y0 + 8, x0 + card_w + 6, y0 + card_h + 8], radius=18, fill=(0, 0, 0, int(105 * pop)))
+    draw.rounded_rectangle([x0, y0, x0 + card_w, y0 + card_h], radius=18, fill=(246, 241, 231, alpha))
+
+    # Small red pill tag
+    tag_w = int(draw.textlength(tag, font=fonts["pill"]) + 28)
+    draw.rounded_rectangle([x0 + 24, y0 + 18, x0 + 24 + tag_w, y0 + 46], radius=14, fill=(239, 68, 68, int(255 * pop)))
+    draw.text((x0 + 24 + tag_w // 2, y0 + 32), tag, fill=(255, 255, 255, alpha), font=fonts["pill"], anchor="mm")
+
+    # Headline with highlight_word rendered in red
+    sp_w = draw.textlength(" ", font=font_head)
+    cur_y = y0 + 76
+    hl_norm = re.sub(r"[^A-Z0-9]", "", hl_word)
+    for ln in lines:
+        words = ln.split()
+        cur_x = x0 + 28
+        for w in words:
+            w_norm = re.sub(r"[^A-Z0-9]", "", w)
+            is_hl = bool(hl_norm) and (hl_norm in w_norm or w_norm == hl_norm)
+            col = (239, 68, 68, alpha) if is_hl else (24, 24, 28, alpha)
+            draw.text((cur_x, cur_y), w, fill=col, font=font_head, anchor="lm")
+            cur_x += draw.textlength(w, font=font_head) + sp_w
+        cur_y += line_h
+
+
 def _build_subtitle_chunks(words: list[dict[str, Any]], chunk_size: int = 3) -> list[dict[str, Any]]:
+    """Group 2-4 words cleanly inside each scene."""
     chunks: list[dict[str, Any]] = []
     idx = 0
     while idx < len(words):
@@ -397,6 +710,11 @@ def _build_subtitle_chunks(words: list[dict[str, Any]], chunk_size: int = 3) -> 
         while idx < len(words) and len(slice_words) < chunk_size and words[idx]["scene_idx"] == scene_id:
             slice_words.append(words[idx])
             idx += 1
+        # Avoid leaving a lonely 1-word orphan at the end of a scene
+        if len(slice_words) == 1 and chunks and chunks[-1]["words"][0]["scene_idx"] == scene_id and len(chunks[-1]["words"]) < 4:
+            chunks[-1]["words"].extend(slice_words)
+            chunks[-1]["end"] = float(slice_words[-1]["end"])
+            continue
         if slice_words:
             chunks.append(
                 {
@@ -414,131 +732,167 @@ def _layout_subtitle(
     max_text_w: float,
     font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont],
 ) -> tuple[list[list[dict[str, Any]]], ImageFont.FreeTypeFont | ImageFont.ImageFont, int]:
-    """Fit 2-3 karaoke words within max_text_w by shrinking font or wrapping into 2 lines."""
+    """Fit ALL-CAPS subtitle words within max_text_w (84% screen width)."""
 
     def _get_font(sz: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
         if sz not in font_cache:
-            font_cache[sz] = _find_font(sz, bold=True)
+            font_cache[sz] = _find_font(sz, bold=True, condensed=True)
         return font_cache[sz]
 
     def _line_width(words_line: list[dict[str, Any]], font: ImageFont.FreeTypeFont | ImageFont.ImageFont) -> float:
         sp = draw.textlength(" ", font=font)
-        return sum(draw.textlength(w["word"], font=font) for w in words_line) + sp * max(0, len(words_line) - 1)
+        return sum(draw.textlength(w["word"].upper(), font=font) for w in words_line) + sp * max(0, len(words_line) - 1)
 
-    # 1) Prefer single line with gentle font shrinking (38 -> 28)
-    for sz in (38, 34, 30, 28):
+    for sz in (54, 48, 44, 40, 36):
         fnt = _get_font(sz)
         if _line_width(sub_words, fnt) <= max_text_w:
             return [sub_words], fnt, sz
 
-    # 2) Wrap into 2 balanced lines if more than 1 word
     if len(sub_words) >= 2:
         best_split = 1
         best_balance = float("inf")
         for split_idx in range(1, len(sub_words)):
             len_a = sum(len(w["word"]) for w in sub_words[:split_idx])
             len_b = sum(len(w["word"]) for w in sub_words[split_idx:])
-            diff = abs(len_a - len_b)
-            if diff < best_balance:
-                best_balance = diff
+            if abs(len_a - len_b) < best_balance:
+                best_balance = abs(len_a - len_b)
                 best_split = split_idx
         lines = [sub_words[:best_split], sub_words[best_split:]]
-        for sz in (34, 30, 28, 26, 24, 22, 20):
+        for sz in (46, 42, 38, 34, 30, 26):
             fnt = _get_font(sz)
             if max(_line_width(ln, fnt) for ln in lines) <= max_text_w:
                 return lines, fnt, sz
-        return lines, _get_font(20), 20
+        return lines, _get_font(26), 26
 
-    # 3) Single very long word fallback: shrink until it fits
-    for sz in (26, 24, 22, 20, 18):
+    for sz in (34, 30, 26, 22):
         fnt = _get_font(sz)
         if _line_width(sub_words, fnt) <= max_text_w:
             return [sub_words], fnt, sz
-    return [sub_words], _get_font(18), 18
+    return [sub_words], _get_font(22), 22
 
 
-def _draw_overlays(
+def _draw_zerohourodds_overlays(
     img: Image.Image,
     global_t: float,
-    headline: str,
+    scene_t: float,
+    scene_data: dict[str, Any],
+    prev_meter_val: float | None,
     active_chunk: dict[str, Any] | None,
-    fonts: dict[str, ImageFont.FreeTypeFont | ImageFont.ImageFont],
+    fonts: dict[str, Any],
     sub_font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont],
     show_cta_badge: bool = False,
 ) -> Image.Image:
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay, "RGBA")
 
-    # Subtle top gradient scrim for readability
-    for y in range(0, 130, 4):
-        alpha = int(125 * (1.0 - y / 130.0))
-        draw.rectangle([0, y, WIDTH, y + 4], fill=(4, 8, 18, alpha))
+    mood_tint = str(scene_data.get("mood_tint") or "").lower()
+    meter = scene_data.get("meter") if isinstance(scene_data.get("meter"), dict) else None
+    has_meter = bool(meter) and not show_cta_badge
 
-    # Single clean thin watermark top-right (hidden on CTA card so @colok_story never doubles)
     if not show_cta_badge:
+        # Scene overlay cards (pop-in)
+        for ov in _normalize_overlays(scene_data.get("overlay")):
+            otype = str(ov.get("type") or "").lower()
+            if otype == "opening_banner":
+                _draw_opening_banner(draw, ov, scene_t, fonts)
+            elif otype == "character_card":
+                _draw_character_card(draw, ov, scene_t, fonts)
+            elif otype == "fact_pill":
+                _draw_fact_pill(draw, ov, scene_t, has_meter=has_meter, fonts=fonts)
+            elif otype == "rule_card":
+                _draw_rule_card(draw, ov, scene_t, fonts)
+
+        # Dynamic meter box top-right (drawn above cards for crisp readability)
+        if has_meter and meter is not None:
+            _draw_meter_box(draw, meter, scene_t, prev_meter_val, fonts)
+
+        # Single thin watermark bottom-left (avoids top-right meter & TikTok bottom caption UI)
         wm_font = fonts["wm"]
-        draw.text((WIDTH - 27, 37), "@colok_story", fill=(0, 0, 0, 140), font=wm_font, anchor="rt")
-        draw.text((WIDTH - 28, 36), "@colok_story", fill=(255, 255, 255, 190), font=wm_font, anchor="rt")
+        wm_x, wm_y = 28, int(HEIGHT * 0.80)
+        draw.text((wm_x + 1, wm_y + 1), BRAND_HANDLE, fill=(0, 0, 0, 145), font=wm_font, anchor="lm")
+        draw.text((wm_x, wm_y), BRAND_HANDLE, fill=(255, 255, 255, 175), font=wm_font, anchor="lm")
 
-    # Dynamic scene headline (top-left, clear of watermark)
-    if not show_cta_badge and headline:
-        hl_text = headline.upper()[:30]
-        draw.text((29, 39), hl_text, fill=(0, 0, 0, 150), font=fonts["headline"], anchor="lt")
-        draw.text((28, 38), hl_text, fill=(235, 245, 255, 230), font=fonts["headline"], anchor="lt")
-
-    # Safe lower-zone 2-3 word karaoke subtitle (max 86% screen width, auto-shrink & 2-line wrap)
+    # Borderless ALL-CAPS condensed subtitle at y ≈ 66%..73% (ZERO background box!)
     if active_chunk:
         sub_words = active_chunk["words"]
-        max_pill_w = int(WIDTH * MAX_SUBTITLE_WIDTH_RATIO)
-        margin_x = (WIDTH - max_pill_w) // 2
-        pad_x, pad_y = 22, 14
-        max_text_w = max_pill_w - pad_x * 2
-
+        max_text_w = int(WIDTH * MAX_SUBTITLE_WIDTH_RATIO)
         lines, font_sub, font_sz = _layout_subtitle(draw, sub_words, max_text_w, sub_font_cache)
         space_w = draw.textlength(" ", font=font_sub)
 
         line_widths: list[float] = []
         word_widths_per_line: list[list[float]] = []
         for ln in lines:
-            ws = [draw.textlength(w["word"], font=font_sub) for w in ln]
+            ws = [draw.textlength(w["word"].upper(), font=font_sub) for w in ln]
             word_widths_per_line.append(ws)
             line_widths.append(sum(ws) + space_w * max(0, len(ln) - 1))
 
-        widest_line = min(max_text_w, max(line_widths))
-        line_h = int(font_sz * 1.28)
-        total_text_h = line_h * len(lines)
-        cy = int(HEIGHT * 0.74)
+        line_h = int(font_sz * 1.18)
+        total_h = line_h * len(lines)
+        cy = int(HEIGHT * 0.695)
+        first_y = cy - total_h // 2 + line_h // 2
+        active_color = SUB_COLOR_RED if mood_tint == "danger_red" else SUB_COLOR_GOLD
 
-        pill_w = min(max_pill_w, int(widest_line + pad_x * 2))
-        bx0 = max(margin_x, (WIDTH - pill_w) // 2)
-        bx1 = min(WIDTH - margin_x, bx0 + pill_w)
-        by0 = cy - total_text_h // 2 - pad_y
-        by1 = cy + (total_text_h - total_text_h // 2) + pad_y
-
-        draw.rounded_rectangle(
-            [bx0, by0, bx1, by1],
-            radius=20,
-            fill=(6, 10, 22, 190),
-            outline=(255, 255, 255, 36),
-            width=1,
-        )
-
-        first_line_cy = by0 + pad_y + line_h // 2
         for l_idx, (ln, lw, ws) in enumerate(zip(lines, line_widths, word_widths_per_line)):
-            cur_y = first_line_cy + l_idx * line_h
+            cur_y = first_y + l_idx * line_h
             cur_x = (WIDTH - lw) / 2.0
             for w, w_width in zip(ln, ws):
+                txt = w["word"].upper()
                 is_active = float(w["start"]) <= global_t <= float(w["end"]) + 0.06
-                color = HIGHLIGHT_COLOR if is_active else TEXT_COLOR
-                draw.text((cur_x + 2, cur_y + 2), w["word"], fill=(0, 0, 0, 210), font=font_sub, anchor="lm")
-                draw.text((cur_x, cur_y), w["word"], fill=color, font=font_sub, anchor="lm")
+                fill_col = (*active_color, 255) if is_active else (*SUB_COLOR_DEFAULT, 255)
+                # Soft drop shadow
+                draw.text((cur_x, cur_y + 4), txt, fill=(0, 0, 0, 170), font=font_sub, anchor="lm")
+                # Crisp thin dark stroke outline
+                draw.text(
+                    (cur_x, cur_y),
+                    txt,
+                    fill=fill_col,
+                    font=font_sub,
+                    anchor="lm",
+                    stroke_width=3,
+                    stroke_fill=(10, 12, 16, 240),
+                )
                 cur_x += w_width + space_w
 
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
+def _render_cta_frame(t: float, total_cta: float) -> Image.Image:
+    """Clean editorial closing card @colok_story appended only if audio < 60.5s."""
+    prog = _ease_out_cubic(t / max(0.1, total_cta))
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
+    cx, cy = WIDTH * 0.5, HEIGHT * 0.48
+    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    glow = np.exp(-dist / 420.0)
+    r = np.clip(22 + 24 * glow, 0, 255)
+    g = np.clip(20 + 18 * glow, 0, 255)
+    b = np.clip(26 + 14 * glow, 0, 255)
+    img = Image.fromarray(np.stack([r, g, b], axis=-1).astype(np.uint8), mode="RGB")
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    cw, ch = int(WIDTH * 0.78), 230
+    x0, y0 = (WIDTH - cw) // 2, int(HEIGHT * 0.40)
+    draw.rounded_rectangle([x0 + 6, y0 + 8, x0 + cw + 6, y0 + ch + 8], radius=18, fill=(0, 0, 0, 120))
+    draw.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=18, fill=PAPER_OFF_WHITE)
+    draw.rounded_rectangle([x0 + 28, y0 - 16, x0 + 210, y0 + 18], radius=10, fill=(239, 68, 68, 255))
+
+    pill_font = _find_font(18, bold=True)
+    title_font = _find_font(54, bold=True, condensed=True)
+    body_font = _find_font(23, bold=False)
+
+    draw.text((x0 + 119, y0 + 1), "SELANJUTNYA", fill=(255, 255, 255, 255), font=pill_font, anchor="mm")
+    draw.text((WIDTH // 2, y0 + 98), BRAND_HANDLE, fill=INK_DARK, font=title_font, anchor="mm")
+    draw.text(
+        (WIDTH // 2, y0 + 166),
+        "Follow biar nggak ketinggalan fenomena sains berikutnya",
+        fill=(78, 82, 92, int(190 + 65 * prog)),
+        font=body_font,
+        anchor="mm",
+    )
+    return img
+
+
 def _mix_ambient_pad(narration_wav: Path, total_duration: float, out_wav: Path) -> None:
-    """Mix a soft procedural sci-fi ambient synth pad (10-12% level) beneath narration."""
+    """Mix a subtle warm ambient drone + gentle rhythmic ticking (~10% peak) under narration."""
     with wave.open(str(narration_wav), "rb") as wf:
         sr = wf.getframerate()
         n_channels = wf.getnchannels()
@@ -559,14 +913,18 @@ def _mix_ambient_pad(narration_wav: Path, total_duration: float, out_wav: Path) 
         narr = narr[:target_samples]
 
     t = np.arange(target_samples, dtype=np.float32) / float(sr)
-    # Warm sci-fi minor-9th drone pad with slow breathing LFO
-    freqs = (65.41, 98.00, 155.56, 196.00)  # C2, G2, Eb3, G3
+    # Warm subtle historical-tension drone pad (D2, A2, F3)
+    freqs = (73.42, 110.00, 174.61)
     pad = np.zeros_like(t)
     for i, f in enumerate(freqs):
-        lfo = 0.72 + 0.28 * np.sin(2.0 * math.pi * (0.07 + 0.025 * i) * t + i * 1.3)
-        pad += (0.28 if i < 2 else 0.16) * lfo * np.sin(2.0 * math.pi * f * t)
+        lfo = 0.72 + 0.28 * np.sin(2.0 * math.pi * (0.06 + 0.02 * i) * t + i * 1.1)
+        pad += (0.34 if i < 2 else 0.14) * lfo * np.sin(2.0 * math.pi * f * t)
 
-    # Gentle fade-in and fade-out
+    # Very subtle soft ticking pulse every 1.0s
+    phase = np.mod(t, 1.0)
+    tick = np.exp(-phase * 58.0) * np.sin(2.0 * math.pi * 1150.0 * phase) * 0.12
+    pad = pad + tick
+
     fade_in = min(int(sr * 1.5), target_samples // 4)
     fade_out = min(int(sr * 2.5), target_samples // 4)
     if fade_in > 1:
@@ -576,12 +934,11 @@ def _mix_ambient_pad(narration_wav: Path, total_duration: float, out_wav: Path) 
 
     pad_peak = float(np.max(np.abs(pad))) or 1.0
     narr_rms = float(np.sqrt(np.mean(narr ** 2))) or 0.15
-    # Gentle ambient synth pad calibrated around ~10-12% peak / ~16-22% RMS behind narration
-    target_peak = min(0.12, max(0.08, narr_rms * 0.65))
+    target_peak = min(0.11, max(0.075, narr_rms * 0.60))
     pad = (pad / pad_peak) * target_peak
     pad_rms = float(np.sqrt(np.mean(pad ** 2)))
     print(
-        f"[RENDER] BGM ambient pad mixed | narr_rms={narr_rms:.4f} | "
+        f"[RENDER] BGM ambient+tick mixed | narr_rms={narr_rms:.4f} | "
         f"pad_rms={pad_rms:.4f} | pad_peak={float(np.max(np.abs(pad))):.4f}"
     )
 
@@ -616,11 +973,24 @@ def _save_preview_grid(frames: list[Image.Image], out_path: Path) -> None:
     if len(frames) < 4:
         return
     tw, th = 360, 640
-    grid = Image.new("RGB", (tw * 2, th * 2), (8, 12, 22))
+    grid = Image.new("RGB", (tw * 2, th * 2), (16, 18, 24))
     for i, frame in enumerate(frames[:4]):
         tile = frame.resize((tw, th), Image.Resampling.LANCZOS)
         grid.paste(tile, ((i % 2) * tw, (i // 2) * th))
     grid.save(str(out_path))
+
+
+def _extract_meter_numeric(meter: Any) -> float | None:
+    if not isinstance(meter, dict):
+        return None
+    raw = meter.get("value")
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    if isinstance(raw, str):
+        m = re.match(r"^\s*(-?\d+(?:\.\d+)?)", raw)
+        if m:
+            return float(m.group(1))
+    return None
 
 
 def render_episode_video(
@@ -631,7 +1001,7 @@ def render_episode_video(
     preview_grid_path: Path | None = None,
     storyboard_scenes: list[dict[str, Any]] | None = None,
 ) -> float:
-    """Preflight-validate custom_scenes.py, then render full 720x1280@24fps video."""
+    """Preflight-validate custom_scenes.py, then render @zerohourodds-styled 720x1280@24fps video."""
     alignment = json.loads(aligned_json.read_text(encoding="utf-8"))
     words = alignment["words"]
     scenes = alignment["scenes"]
@@ -660,12 +1030,27 @@ def render_episode_video(
 
     chunks = _build_subtitle_chunks(words, chunk_size=3)
     fonts = {
-        "wm": _find_font(19, bold=False),
-        "headline": _find_font(20, bold=True),
+        "wm": _find_font(18, bold=False),
+        "meter_label": _find_font(14, bold=True),
+        "meter_val": _find_font(34, bold=True, condensed=True),
+        "pill": _find_font(16, bold=True),
+        "banner_part": _find_font(36, bold=True, condensed=True),
+        "card_title": _find_font(22, bold=True),
+        "card_sub": _find_font(15, bold=False),
+        "fact_text": _find_font(18, bold=True),
+        "rule_head": _find_font(28, bold=True, condensed=True),
     }
     sub_font_cache: dict[int, ImageFont.FreeTypeFont | ImageFont.ImageFont] = {
-        38: _find_font(38, bold=True),
+        54: _find_font(54, bold=True, condensed=True),
+        48: _find_font(48, bold=True, condensed=True),
     }
+
+    # Precompute radial vignette mask once for danger_red mood tint
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
+    nx = (xx - WIDTH * 0.5) / (WIDTH * 0.5)
+    ny = (yy - HEIGHT * 0.5) / (HEIGHT * 0.5)
+    rad = np.sqrt(nx * nx + ny * ny)
+    danger_vignette_mask = np.clip((rad - 0.35) / 0.85, 0.0, 1.0) ** 1.4
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg_cmd = [
@@ -719,6 +1104,9 @@ def render_episode_video(
         last_scene_ptr = -1
         scene_start_gt = 0.0
         scene_local_frame = 0
+        prev_meter_val: float | None = None
+        last_seen_meter_val: float | None = None
+
         for f_idx in range(total_frames):
             gt = f_idx / float(FPS)
             is_cta = gt >= cta_start and cta_duration > 0.25
@@ -726,27 +1114,15 @@ def render_episode_video(
             if is_cta:
                 base = _render_cta_frame(gt - cta_start, cta_duration)
                 active_chunk = None
-                headline = ""
+                sc_data: dict[str, Any] = {}
+                sc_t = gt - cta_start
             else:
                 while scene_ptr < len(scenes) - 1 and gt >= float(scenes[scene_ptr]["end"]):
                     scene_ptr += 1
                 sc = scenes[scene_ptr]
-                # Guarantee sequential 0..N-1 scene_idx and local t starting at 0.0 on each cut
                 cur_scene_idx = scene_ptr
                 sc_start = float(sc["start"])
                 sc_dur = max(0.2, float(sc["end"]) - sc_start)
-                if scene_ptr != last_scene_ptr:
-                    scene_start_gt = gt
-                    scene_local_frame = 0
-                    last_scene_ptr = scene_ptr
-                    print(
-                        f"[RENDER] Scene switch -> scene_idx={cur_scene_idx}/{len(scenes) - 1} | "
-                        f"gt={gt:.2f}s | local_t=0.00s | dur={sc_dur:.2f}s | headline='{sc.get('headline', '')}'"
-                    )
-                sc_t = max(0.0, gt - scene_start_gt)
-                sc_total_frames = max(1, int(round(sc_dur * FPS)))
-                sc_frame_idx = min(sc_total_frames - 1, scene_local_frame)
-                scene_local_frame += 1
                 headline = str(sc.get("headline") or "")
                 sc_data = (
                     dict(sb_scenes[cur_scene_idx])
@@ -756,6 +1132,27 @@ def render_episode_video(
                 sc_data.setdefault("index", cur_scene_idx)
                 sc_data.setdefault("headline", headline)
                 sc_data.setdefault("duration", sc_dur)
+
+                if scene_ptr != last_scene_ptr:
+                    scene_start_gt = gt
+                    scene_local_frame = 0
+                    last_scene_ptr = scene_ptr
+                    prev_meter_val = last_seen_meter_val
+                    cur_mv = _extract_meter_numeric(sc_data.get("meter"))
+                    if cur_mv is not None:
+                        last_seen_meter_val = cur_mv
+                    print(
+                        f"[RENDER] Scene switch -> scene_idx={cur_scene_idx}/{len(scenes) - 1} | "
+                        f"gt={gt:.2f}s | local_t=0.00s | dur={sc_dur:.2f}s | "
+                        f"mood='{sc_data.get('mood_tint', '')}' | meter={bool(sc_data.get('meter'))}"
+                    )
+
+                sc_t = max(0.0, gt - scene_start_gt)
+                sc_progress = min(1.0, max(0.0, sc_t / sc_dur))
+                sc_total_frames = max(1, int(round(sc_dur * FPS)))
+                sc_frame_idx = min(sc_total_frames - 1, scene_local_frame)
+                scene_local_frame += 1
+
                 base = _render_scene_frame(
                     mod=mod,
                     scene_idx=cur_scene_idx,
@@ -766,6 +1163,10 @@ def render_episode_video(
                     total_scene_frames=sc_total_frames,
                     scene_data=sc_data,
                 )
+                base = _apply_micro_camera(base, sc_progress, cur_scene_idx)
+                mood_tint = str(sc_data.get("mood_tint") or "").lower()
+                if mood_tint:
+                    base = _apply_mood_tint(base, mood_tint, gt, danger_vignette_mask)
 
                 while chunk_ptr < len(chunks) and gt > float(chunks[chunk_ptr]["end"]) + 0.12:
                     chunk_ptr += 1
@@ -775,13 +1176,15 @@ def render_episode_video(
                     if float(cand["start"]) - 0.08 <= gt <= float(cand["end"]) + 0.12:
                         active_chunk = cand
 
-            composited = _draw_overlays(
-                base,
-                gt,
-                headline,
-                active_chunk,
-                fonts,
-                sub_font_cache,
+            composited = _draw_zerohourodds_overlays(
+                img=base,
+                global_t=gt,
+                scene_t=sc_t,
+                scene_data=sc_data,
+                prev_meter_val=prev_meter_val,
+                active_chunk=active_chunk,
+                fonts=fonts,
+                sub_font_cache=sub_font_cache,
                 show_cta_badge=is_cta,
             )
             proc.stdin.write(composited.tobytes())
