@@ -619,5 +619,67 @@
     "status": "published",
     "backfill_updated_utc": "2026-12-21T05:44:54.572845+00:00",
     "backfill_updated_wib": "2026-12-21T12:44:54.572849+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b28e6815e3b9fbcf65f4c74",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28e682a4df03cada68e0c0"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Mendekati Bintang Neutron: Satu Sendok Teh Seberat Gunung Everest",
+        "status": "published",
+        "post_id": "6b28e68ca4df03cada68e301"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28e68e30e66d73ec7f3fc2"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28e682a4df03cada68e0c0"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Mendekati Bintang Neutron: Satu Sendok Teh Seberat Gunung Everest",
+        "status": "published",
+        "post_id": "6b28e68ca4df03cada68e301"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b28e68e30e66d73ec7f3fc2"
+      }
+    },
+    "timestamp_utc": "2026-12-21T08:43:04.583898+00:00",
+    "folder_name": "video_0012",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 92.62,
+    "timestamp_wib": "2026-12-21T15:43:04.583923+07:00"
   }
 ]
