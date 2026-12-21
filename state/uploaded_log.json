@@ -286,5 +286,53 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 85.95,
     "timestamp_wib": "2026-12-20T23:33:33.116382+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b287b48019212962db76035",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 2,
+    "success_count": 2,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Dunia Superkonduktor: Magnet Melayang & Listrik Abadi",
+        "status": "published",
+        "post_id": "6b287b49544619e1604eb988"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b287b4a0a2e7b2b42ad0947"
+      }
+    ],
+    "results_by_service": {
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Dunia Superkonduktor: Magnet Melayang & Listrik Abadi",
+        "status": "published",
+        "post_id": "6b287b49544619e1604eb988"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b287b4a0a2e7b2b42ad0947"
+      }
+    },
+    "timestamp_utc": "2026-12-21T01:05:25.236268+00:00",
+    "folder_name": "video_0009",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 95.36,
+    "timestamp_wib": "2026-12-21T08:05:25.236295+07:00"
   }
 ]
