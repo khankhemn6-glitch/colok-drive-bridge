@@ -78,9 +78,10 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         return
 
 
-def _start_local_server(directory: Path) -> tuple[socketserver.TCPServer, int]:
+def _start_local_server(directory: Path) -> tuple[http.server.ThreadingHTTPServer, int]:
     handler = functools.partial(_QuietHandler, directory=str(directory))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd.daemon_threads = True
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -99,9 +100,11 @@ def _decode_data_url_rgb(data_url: str) -> Image.Image:
 
 
 def _open_3d_page(playwright: Any, custom_scenes_js: Path, port: int) -> tuple[Any, Any, list[str]]:
-    browser = playwright.chromium.launch(headless=True, args=SWIFTSHADER_ARGS)
+    print("[3D] Launching headless Chromium with SwiftShader WebGL...", flush=True)
+    browser = playwright.chromium.launch(headless=True, args=SWIFTSHADER_ARGS, timeout=60000)
     context = browser.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
     page = context.new_page()
+    page.set_default_timeout(45000)
 
     js_errors: list[str] = []
     page.on("pageerror", lambda err: js_errors.append(f"PAGEERROR: {err}"))
@@ -113,11 +116,12 @@ def _open_3d_page(playwright: Any, custom_scenes_js: Path, port: int) -> tuple[A
     page.on("console", _on_console)
 
     url = f"http://127.0.0.1:{port}/index.html"
-    page.goto(url, wait_until="load", timeout=60000)
+    print(f"[3D] Navigating to {url}...", flush=True)
+    page.goto(url, wait_until="load", timeout=45000)
 
     # Confirm WebGL renderer & Three.js availability
     gl_info = page.evaluate("() => window.__colok3d.webglInfo()")
-    print(f"[3D] WebGL active | vendor={gl_info.get('vendor')} | renderer={gl_info.get('renderer')}")
+    print(f"[3D] WebGL active | vendor={gl_info.get('vendor')} | renderer={gl_info.get('renderer')}", flush=True)
 
     script_src = custom_scenes_js.read_text(encoding="utf-8")
     page.add_script_tag(content=script_src)
@@ -435,7 +439,6 @@ def render_episode_video_3d(
             if browser:
                 browser.close()
     finally:
-        httpd.shutdown()
         httpd.server_close()
 
     final_dur = _probe_duration(out_mp4)
@@ -537,7 +540,6 @@ def run_selftest(preview_out: Path = Path("work/preview_3d_selftest.png")) -> in
             print(f"[SELFTEST-3D] Preview grid tersimpan di {preview_out}")
             return 0
     finally:
-        httpd.shutdown()
         httpd.server_close()
 
 

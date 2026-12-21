@@ -84,6 +84,7 @@ jobs:
 
       - name: Run bridge worker
         env:
+          PYTHONUNBUFFERED: "1"
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
