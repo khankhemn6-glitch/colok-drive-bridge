@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: "false"
+      backfill_missing:
+        description: "Set 'true' untuk backfill episode di uploaded/ yang belum tayang di Instagram/YouTube (skip TikTok)"
+        required: false
+        type: string
+        default: "false"
 
 concurrency:
   group: colok-drive-bridge
@@ -72,9 +77,13 @@ jobs:
           GDRIVE_OUTBOX_FOLDER_ID: ${{ secrets.GDRIVE_OUTBOX_FOLDER_ID }}
           GDRIVE_UPLOADED_FOLDER_ID: ${{ secrets.GDRIVE_UPLOADED_FOLDER_ID }}
         run: |
-          python src/bridge_worker.py \
-            --folder-name "${{ inputs.folder_name }}" \
-            --dry-run "${{ inputs.dry_run }}"
+          if [ "${{ inputs.backfill_missing }}" = "true" ]; then
+            python src/backfill_missing.py --dry-run "${{ inputs.dry_run }}"
+          else
+            python src/bridge_worker.py \
+              --folder-name "${{ inputs.folder_name }}" \
+              --dry-run "${{ inputs.dry_run }}"
+          fi
 
       - name: Upload preview artifact if present
         if: always()
@@ -84,6 +93,7 @@ jobs:
           path: |
             work/preview_grid.png
             work/buffer_result.json
+            work/backfill_summary.json
             work/ERROR.log
           if-no-files-found: ignore
           retention-days: 7

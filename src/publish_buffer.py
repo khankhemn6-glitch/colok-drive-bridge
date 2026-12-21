@@ -253,6 +253,37 @@ def upload_video_tus(video_path: Path, organization_id: str, api_key: str) -> tu
     return asset_id, status
 
 
+def check_asset_ready(asset_id: str, organization_id: str, api_key: str) -> bool:
+    """Quick single read-only check whether an existing Buffer asset_id is still status=ready."""
+    if not asset_id:
+        return False
+    try:
+        safe_org = _safe_id(organization_id)
+        safe_asset = _safe_id(asset_id)
+        query = f"""
+        query CheckAsset {{
+          assets(input: {{ organizationId: "{safe_org}", ids: ["{safe_asset}"] }}) {{
+            edges {{
+              node {{
+                id
+                status
+              }}
+            }}
+          }}
+        }}
+        """
+        data = _graphql(api_key, query)
+        edges = ((data.get("assets") or {}).get("edges")) or []
+        if not edges:
+            return False
+        status = str((edges[0].get("node") or {}).get("status") or "").lower()
+        print(f"[BUFFER] Existing asset {asset_id} check -> status={status}")
+        return status == "ready"
+    except Exception as exc:  # noqa: BLE001
+        print(f"[BUFFER] Existing asset {asset_id} check skipped: {exc}")
+        return False
+
+
 def wait_for_asset_ready(
     asset_id: str,
     organization_id: str,
@@ -420,25 +451,40 @@ def _build_channel_create_post_input(
 
 
 def publish_video_to_all_channels(
-    video_path: Path,
+    video_path: Path | None,
     caption: str,
     storyboard: dict[str, Any] | list[Any] | None = None,
     api_key: str | None = None,
     config_path: Path = DEFAULT_CONFIG_PATH,
     dry_run: bool = False,
+    target_services: set[str] | None = None,
+    existing_asset_id: str | None = None,
+    force_refresh_config: bool = False,
 ) -> dict[str, Any]:
-    """Upload video once and cross-post (mode: shareNow) to every connected Buffer channel."""
+    """Upload video once (or reuse ready asset_id) and cross-post (mode: shareNow) to target Buffer channels."""
     token = (api_key or os.getenv("BUFFER_API_KEY") or "").strip()
     if not token:
         raise RuntimeError("BUFFER_API_KEY tidak tersedia.")
 
-    cfg = get_or_discover_config(api_key=token, config_path=config_path, force_refresh=dry_run)
-    channels: list[dict[str, str]] = list(cfg.get("channels") or [])
+    cfg = get_or_discover_config(
+        api_key=token,
+        config_path=config_path,
+        force_refresh=(dry_run or force_refresh_config),
+    )
+    all_channels: list[dict[str, str]] = list(cfg.get("channels") or [])
+    if target_services is not None:
+        allowed = {s.lower() for s in target_services}
+        channels = [c for c in all_channels if str(c.get("service") or "").lower() in allowed]
+    else:
+        channels = all_channels
+
     if not channels:
-        raise RuntimeError("Tidak ada channel di state/buffer_config.json.")
+        raise RuntimeError(
+            f"Tidak ada channel cocok di state/buffer_config.json (target_services={target_services})."
+        )
 
     if dry_run:
-        print(f"[BUFFER] dry_run=true -> verified {len(channels)} channel(s); skipping tus upload & createPost.")
+        print(f"[BUFFER] dry_run=true -> verified {len(channels)} target channel(s); skipping tus upload & createPost.")
         results = []
         results_by_service: dict[str, Any] = {}
         for ch in channels:
@@ -464,10 +510,17 @@ def publish_video_to_all_channels(
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         }
 
-    # Upload video ONCE and reuse asset_id across all channels
-    asset_id, upload_status = upload_video_tus(video_path, cfg["organizationId"], token)
-    if upload_status.lower() != "ready":
-        wait_for_asset_ready(asset_id, cfg["organizationId"], token)
+    # Reuse existing ready asset_id if provided, otherwise upload video ONCE via tus
+    asset_id = ""
+    if existing_asset_id and check_asset_ready(existing_asset_id, cfg["organizationId"], token):
+        asset_id = existing_asset_id
+        print(f"[BUFFER] Reusing ready asset_id={asset_id} (skip tus re-upload).")
+    else:
+        if video_path is None or not video_path.exists():
+            raise RuntimeError("video_path tidak ditemukan untuk upload Buffer.")
+        asset_id, upload_status = upload_video_tus(video_path, cfg["organizationId"], token)
+        if upload_status.lower() != "ready":
+            wait_for_asset_ready(asset_id, cfg["organizationId"], token)
 
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
@@ -505,10 +558,13 @@ def publish_video_to_all_channels(
                 entry["youtube_title"] = post_input["metadata"]["youtube"]["title"]
             data = _graphql(token, mutation, {"input": post_input})
             res = data.get("createPost") or {}
+            print(f"[BUFFER] Raw response [{svc}] {ch_name}: {json.dumps(res, ensure_ascii=False)}")
             if res.get("message") and not res.get("post"):
                 raise RuntimeError(str(res["message"]))
             post = res.get("post") or {}
             post_id = str(post.get("id") or "")
+            if not post_id:
+                raise RuntimeError(f"createPost tidak mengembalikan post.id: {res}")
             entry["status"] = "published"
             entry["post_id"] = post_id
             success_count += 1
