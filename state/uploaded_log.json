@@ -681,5 +681,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 92.62,
     "timestamp_wib": "2026-12-21T15:43:04.583923+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b29071d6d3e74706f4f9a72",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29071eb49b28f4a9dc865e"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Menyelam ke Cerobong Hidrotermal Dasar Laut: Kehidupan Tanpa Matahari",
+        "status": "published",
+        "post_id": "6b2907292d2c746c58d198e3"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29072ee7de651886bc2402"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29071eb49b28f4a9dc865e"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Ekspedisi Menyelam ke Cerobong Hidrotermal Dasar Laut: Kehidupan Tanpa Matahari",
+        "status": "published",
+        "post_id": "6b2907292d2c746c58d198e3"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29072ee7de651886bc2402"
+      }
+    },
+    "timestamp_utc": "2026-12-21T11:02:17.676515+00:00",
+    "folder_name": "video_0013",
+    "mode": "B",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 86.32,
+    "timestamp_wib": "2026-12-21T18:02:17.676546+07:00"
   }
 ]
