@@ -3,6 +3,13 @@
   "organizationName": "My organization",
   "channels": [
     {
+      "id": "6b27945c01be4a856c847344",
+      "name": "colok_story",
+      "displayName": "colok_story",
+      "service": "instagram",
+      "organizationId": "6b276c382c49835e9af792d7"
+    },
+    {
       "id": "6b2792aa01be4a856c8465fc",
       "name": "Colok Story.",
       "displayName": "Colok Story.",
@@ -17,5 +24,5 @@
       "organizationId": "6b276c382c49835e9af792d7"
     }
   ],
-  "discoveredAt": "2026-12-20T08:39:07.116462+00:00"
+  "discoveredAt": "2026-12-21T05:43:05.525081+00:00"
 }
