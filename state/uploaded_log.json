@@ -1301,5 +1301,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 80.47,
     "timestamp_wib": "2026-12-22T19:37:34.636525+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2a882c3041f1dc7237320f",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a882dea27113b742f9432"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Longsoran Salju: Salju Jadi Beton dalam 5 Detik & Bahaya Topeng Es 15 Menit",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a8838eaf37000899b7dde"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a882dea27113b742f9432"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Longsoran Salju: Salju Jadi Beton dalam 5 Detik & Bahaya Topeng Es 15 Menit",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a8838eaf37000899b7dde"
+      }
+    },
+    "timestamp_utc": "2026-12-22T14:25:06.394089+00:00",
+    "folder_name": "video_0024",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 87.2,
+    "timestamp_wib": "2026-12-22T21:25:06.394122+07:00"
   }
 ]
