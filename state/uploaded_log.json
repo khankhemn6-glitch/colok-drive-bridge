@@ -1115,5 +1115,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 72.46,
     "timestamp_wib": "2026-12-22T12:32:16.492254+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2a3a729c1cd81e2d061773",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a3a73ab866dbb53ebad06"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Dekat Awan Panas Gunung Berapi: 700 Km/Jam & Bahaya Debu Kaca Vulkanik",
+        "status": "published",
+        "post_id": "6b2a3a7edaea0103b52200f0"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a3a7f83d86b2a4aedab7a"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a3a73ab866dbb53ebad06"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Dekat Awan Panas Gunung Berapi: 700 Km/Jam & Bahaya Debu Kaca Vulkanik",
+        "status": "published",
+        "post_id": "6b2a3a7edaea0103b52200f0"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a3a7f83d86b2a4aedab7a"
+      }
+    },
+    "timestamp_utc": "2026-12-22T08:53:29.608506+00:00",
+    "folder_name": "video_0021",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 74.02,
+    "timestamp_wib": "2026-12-22T15:53:29.608539+07:00"
   }
 ]
