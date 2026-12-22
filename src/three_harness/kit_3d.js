@@ -75,6 +75,11 @@
       group.add(outlineMesh);
     }
     group.userData.mainMesh = main;
+    Object.defineProperty(group, "material", {
+      get: function () { return main.material; },
+      enumerable: false,
+      configurable: true,
+    });
     return group;
   }
 
@@ -189,7 +194,16 @@
     rim.position.set(-12, 8, -14);
     scene.add(rim);
 
-    return { hemi, dir, rim };
+    return {
+      hemi,
+      dir,
+      rim,
+      sun: dir,
+      key: dir,
+      keyLight: dir,
+      directional: dir,
+      ambient: hemi,
+    };
   }
 
   function createGround(hexColor, size, showGrid) {
@@ -240,6 +254,7 @@
       pos.needsUpdate = true;
       geo.computeVertexNormals();
     };
+    mesh.update = mesh.userData.update;
     return mesh;
   }
 
@@ -366,40 +381,40 @@
 
     group.scale.setScalar(scale);
 
-    return {
-      group,
-      head,
-      torso,
-      leftArm,
-      rightArm,
-      leftLeg,
-      rightLeg,
-      animateIdle: function (t) {
-        torso.position.y = 1.52 + Math.sin(t * 2.4) * 0.04;
-        head.position.y = 2.48 + Math.sin(t * 2.4 - 0.3) * 0.045;
-        head.rotation.z = Math.sin(t * 1.3) * 0.05;
-        leftArm.rotation.z = 0.14 + Math.sin(t * 2.2) * 0.06;
-        rightArm.rotation.z = -0.14 - Math.sin(t * 2.2) * 0.06;
-      },
-      animateWalk: function (t) {
-        const s = Math.sin(t * 6.0);
-        leftLeg.rotation.x = s * 0.55;
-        rightLeg.rotation.x = -s * 0.55;
-        leftArm.rotation.x = -s * 0.45;
-        rightArm.rotation.x = s * 0.45;
-        torso.position.y = 1.52 + Math.abs(Math.cos(t * 6.0)) * 0.08;
-        head.position.y = 2.48 + Math.abs(Math.cos(t * 6.0)) * 0.08;
-      },
-      animateFloat: function (t) {
-        group.position.y += 0;
-        torso.rotation.z = Math.sin(t * 1.4) * 0.08;
-        leftArm.rotation.z = 0.65 + Math.sin(t * 1.8) * 0.22;
-        rightArm.rotation.z = -0.65 - Math.cos(t * 1.6) * 0.22;
-        leftLeg.rotation.x = Math.sin(t * 1.5) * 0.28;
-        rightLeg.rotation.x = -Math.sin(t * 1.5) * 0.28;
-        head.rotation.y = Math.sin(t * 0.9) * 0.2;
-      },
+    // Expose rig properties & animators directly on THREE.Group so BOTH
+    // `char.position.set(...)` / `scene.add(char)` AND `char.group.position.set(...)` / `scene.add(char.group)` work!
+    group.group = group;
+    group.head = head;
+    group.torso = torso;
+    group.leftArm = leftArm;
+    group.rightArm = rightArm;
+    group.leftLeg = leftLeg;
+    group.rightLeg = rightLeg;
+    group.animateIdle = function (t) {
+      torso.position.y = 1.52 + Math.sin(t * 2.4) * 0.04;
+      head.position.y = 2.48 + Math.sin(t * 2.4 - 0.3) * 0.045;
+      head.rotation.z = Math.sin(t * 1.3) * 0.05;
+      leftArm.rotation.z = 0.14 + Math.sin(t * 2.2) * 0.06;
+      rightArm.rotation.z = -0.14 - Math.sin(t * 2.2) * 0.06;
     };
+    group.animateWalk = function (t) {
+      const s = Math.sin(t * 6.0);
+      leftLeg.rotation.x = s * 0.55;
+      rightLeg.rotation.x = -s * 0.55;
+      leftArm.rotation.x = -s * 0.45;
+      rightArm.rotation.x = s * 0.45;
+      torso.position.y = 1.52 + Math.abs(Math.cos(t * 6.0)) * 0.08;
+      head.position.y = 2.48 + Math.abs(Math.cos(t * 6.0)) * 0.08;
+    };
+    group.animateFloat = function (t) {
+      torso.rotation.z = Math.sin(t * 1.4) * 0.08;
+      leftArm.rotation.z = 0.65 + Math.sin(t * 1.8) * 0.22;
+      rightArm.rotation.z = -0.65 - Math.cos(t * 1.6) * 0.22;
+      leftLeg.rotation.x = Math.sin(t * 1.5) * 0.28;
+      rightLeg.rotation.x = -Math.sin(t * 1.5) * 0.28;
+      head.rotation.y = Math.sin(t * 0.9) * 0.2;
+    };
+    return group;
   }
 
   function createScienceProp(type, opts) {
