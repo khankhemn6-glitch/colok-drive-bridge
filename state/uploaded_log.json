@@ -1239,5 +1239,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 72.99,
     "timestamp_wib": "2026-12-22T17:51:01.777945+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2a6ef705a31d0ef9dbe656",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a6ef9567320170e782f5f"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pasir Hisap: Kenapa Kamu Tidak Tenggelam Sampai Kepala & Gaya Vakum 100.000",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a6f048c14d634a8657725"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a6ef9567320170e782f5f"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pasir Hisap: Kenapa Kamu Tidak Tenggelam Sampai Kepala & Gaya Vakum 100.000",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2a6f048c14d634a8657725"
+      }
+    },
+    "timestamp_utc": "2026-12-22T12:37:34.636496+00:00",
+    "folder_name": "video_0023",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 80.47,
+    "timestamp_wib": "2026-12-22T19:37:34.636525+07:00"
   }
 ]
