@@ -991,5 +991,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 84.07,
     "timestamp_wib": "2026-12-22T10:20:03.026056+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b29ee0e1a6d36ca2b32c504",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29ee0f63db521ce11c61b4"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Luar Angkasa Tanpa Baju Astronot: 15 Detik Sebelum Pingsan & Mitos Tubuh",
+        "status": "published",
+        "post_id": "6b29ee19b3b57be55d15b3ca"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29ee1ab3b57be55d15b3d2"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29ee0f63db521ce11c61b4"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Luar Angkasa Tanpa Baju Astronot: 15 Detik Sebelum Pingsan & Mitos Tubuh",
+        "status": "published",
+        "post_id": "6b29ee19b3b57be55d15b3ca"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b29ee1ab3b57be55d15b3d2"
+      }
+    },
+    "timestamp_utc": "2026-12-22T03:27:33.230645+00:00",
+    "folder_name": "video_0018",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 79.91,
+    "timestamp_wib": "2026-12-22T10:27:33.230675+07:00"
   }
 ]
