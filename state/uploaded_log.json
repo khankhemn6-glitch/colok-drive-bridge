@@ -1363,5 +1363,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 87.2,
     "timestamp_wib": "2026-12-22T21:25:06.394122+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2aa41105d93e53c9ad3373",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2aa4120b256ed3ab5c1b52"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Kebakaran Gedung Tinggi: Asap 600 C, Ledakan Backdraft & Zona Aman 30 Cm",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2aa41d0b256ed3ab5c1fe5"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2aa4120b256ed3ab5c1b52"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Kebakaran Gedung Tinggi: Asap 600 C, Ledakan Backdraft & Zona Aman 30 Cm",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2aa41d0b256ed3ab5c1fe5"
+      }
+    },
+    "timestamp_utc": "2026-12-22T16:24:07.800265+00:00",
+    "folder_name": "video_0025",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 77.52,
+    "timestamp_wib": "2026-12-22T23:24:07.800301+07:00"
   }
 ]
