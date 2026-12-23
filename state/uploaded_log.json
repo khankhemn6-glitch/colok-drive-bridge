@@ -1425,5 +1425,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 77.52,
     "timestamp_wib": "2026-12-22T23:24:07.800301+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2b3efea5ba76874b6a831f",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b3eff26d3a0dbe5603703"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Dekompresi Pesawat 10.000 Meter: Hipoksia 15 Detik & Rahasia Pintu 8 Ton",
+        "status": "published",
+        "post_id": "6b2b3f09e4cc67a486e14ea1"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b3f0be4cc67a486e14fd9"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b3eff26d3a0dbe5603703"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Dekompresi Pesawat 10.000 Meter: Hipoksia 15 Detik & Rahasia Pintu 8 Ton",
+        "status": "published",
+        "post_id": "6b2b3f09e4cc67a486e14ea1"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b3f0be4cc67a486e14fd9"
+      }
+    },
+    "timestamp_utc": "2026-12-23T03:25:09.577105+00:00",
+    "folder_name": "video_0027",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 75.85,
+    "timestamp_wib": "2026-12-23T10:25:09.577136+07:00"
   }
 ]
