@@ -1487,5 +1487,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 75.85,
     "timestamp_wib": "2026-12-23T10:25:09.577136+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2b6085d8fc4154ec30ef10",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b6086a7f3c17585c07874"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Banjir Bandang: Kenapa Air 30 Cm Sanggup Menyeret Mobil & Gaya Apung 700 Kg",
+        "status": "published",
+        "post_id": "6b2b6091e4cc67a486ec82d6"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b6092c966e5f43c0fad4a"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b6086a7f3c17585c07874"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Banjir Bandang: Kenapa Air 30 Cm Sanggup Menyeret Mobil & Gaya Apung 700 Kg",
+        "status": "published",
+        "post_id": "6b2b6091e4cc67a486ec82d6"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b6092c966e5f43c0fad4a"
+      }
+    },
+    "timestamp_utc": "2026-12-23T05:48:12.751224+00:00",
+    "folder_name": "video_0028",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 80.06,
+    "timestamp_wib": "2026-12-23T12:48:12.751248+07:00"
   }
 ]
