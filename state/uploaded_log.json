@@ -1611,5 +1611,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 78.65,
     "timestamp_wib": "2026-12-23T15:44:24.775879+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2ba9b29526338327b31b37",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2ba9b5d2c51bc3825d3630"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gelombang Tsunami: Kecepatan 800 Km/Jam, Efek Shoaling & Mitos Satu Gelombang",
+        "status": "published",
+        "post_id": "6b2ba9c997ccd0c07eedbdcd"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2ba9d317fd51e0afd3b8bb"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2ba9b5d2c51bc3825d3630"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gelombang Tsunami: Kecepatan 800 Km/Jam, Efek Shoaling & Mitos Satu Gelombang",
+        "status": "published",
+        "post_id": "6b2ba9c997ccd0c07eedbdcd"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2ba9d317fd51e0afd3b8bb"
+      }
+    },
+    "timestamp_utc": "2026-12-23T11:00:56.406817+00:00",
+    "folder_name": "video_0030",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 79.49,
+    "timestamp_wib": "2026-12-23T18:00:56.406850+07:00"
   }
 ]
