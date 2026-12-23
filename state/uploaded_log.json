@@ -1797,5 +1797,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 83.57,
     "timestamp_wib": "2026-12-23T21:19:19.606006+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2bf3281a93fc6c2287241c",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2bf329fc91ca55f41d5a71"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Penyakit Dekompresi Penyelam: Tekanan 4 ATM & Darah Berbuih Seperti Soda",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2bf334dd84ee16c206ccc0"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2bf329fc91ca55f41d5a71"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Penyakit Dekompresi Penyelam: Tekanan 4 ATM & Darah Berbuih Seperti Soda",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2bf334dd84ee16c206ccc0"
+      }
+    },
+    "timestamp_utc": "2026-12-23T16:13:50.788526+00:00",
+    "folder_name": "video_0033",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 81.66,
+    "timestamp_wib": "2026-12-23T23:13:50.788558+07:00"
   }
 ]
