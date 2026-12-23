@@ -1549,5 +1549,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 80.06,
     "timestamp_wib": "2026-12-23T12:48:12.751248+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2b89d27564093f1fb3d2e2",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b89d2bb9e79a598dcf818"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gempa Megathrust: Mitos Segitiga Kehidupan & Bahaya Gelombang S 4 Km/Detik",
+        "status": "published",
+        "post_id": "6b2b89ddb205fc5c2e2d85cf"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b89de97ccd0c07edfbd5c"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b89d2bb9e79a598dcf818"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gempa Megathrust: Mitos Segitiga Kehidupan & Bahaya Gelombang S 4 Km/Detik",
+        "status": "published",
+        "post_id": "6b2b89ddb205fc5c2e2d85cf"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2b89de97ccd0c07edfbd5c"
+      }
+    },
+    "timestamp_utc": "2026-12-23T08:44:24.775851+00:00",
+    "folder_name": "video_0029",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 78.65,
+    "timestamp_wib": "2026-12-23T15:44:24.775879+07:00"
   }
 ]
