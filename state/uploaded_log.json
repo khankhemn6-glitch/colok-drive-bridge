@@ -1859,5 +1859,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 81.66,
     "timestamp_wib": "2026-12-23T23:13:50.788558+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2c8f712b17905d139d81b0",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2c8f7319ced2050a8bbc76"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Gas Karbon Monoksida: Pembunuh Tak Berbau 240x Lebih Kuat dari Oksigen",
+        "status": "published",
+        "post_id": "6b2c8f7dcf4001168b4f34cc"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2c8f7f2880381f192f303a"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2c8f7319ced2050a8bbc76"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Gas Karbon Monoksida: Pembunuh Tak Berbau 240x Lebih Kuat dari Oksigen",
+        "status": "published",
+        "post_id": "6b2c8f7dcf4001168b4f34cc"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2c8f7f2880381f192f303a"
+      }
+    },
+    "timestamp_utc": "2026-12-24T03:20:41.623571+00:00",
+    "folder_name": "video_0035",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 77.86,
+    "timestamp_wib": "2026-12-24T10:20:41.623602+07:00"
   }
 ]
