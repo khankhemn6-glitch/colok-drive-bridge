@@ -1983,5 +1983,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 72.39,
     "timestamp_wib": "2026-12-24T12:14:53.447538+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2cda4a6d3bd61a112707f3",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cda4bb187c1e57cabb51f"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pusaran Air Raksasa: Kecepatan 40 Km/Jam & Jebakan Daya Apung",
+        "status": "published",
+        "post_id": "6b2cda5619ced2050aa1fc1c"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cda57b187c1e57cabb6ac"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cda4bb187c1e57cabb51f"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pusaran Air Raksasa: Kecepatan 40 Km/Jam & Jebakan Daya Apung",
+        "status": "published",
+        "post_id": "6b2cda5619ced2050aa1fc1c"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cda57b187c1e57cabb6ac"
+      }
+    },
+    "timestamp_utc": "2026-12-24T08:40:02.157254+00:00",
+    "folder_name": "video_0037",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 73.98,
+    "timestamp_wib": "2026-12-24T15:40:02.157283+07:00"
   }
 ]
