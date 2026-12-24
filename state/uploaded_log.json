@@ -2107,5 +2107,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 78.45,
     "timestamp_wib": "2026-12-24T18:04:23.726953+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2d14b7a2e584b19b558618",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2d14b8fbf01ead73126697"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Pasir Raksasa (Haboob): Dinding Debu 1.500 Meter & Listrik Statis",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2d14c2a67e7d5caa923986"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2d14b8fbf01ead73126697"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Pasir Raksasa (Haboob): Dinding Debu 1.500 Meter & Listrik Statis",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2d14c2a67e7d5caa923986"
+      }
+    },
+    "timestamp_utc": "2026-12-24T12:49:16.998526+00:00",
+    "folder_name": "video_0039",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 81.51,
+    "timestamp_wib": "2026-12-24T19:49:16.998563+07:00"
   }
 ]
