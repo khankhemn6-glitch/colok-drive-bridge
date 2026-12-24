@@ -2045,5 +2045,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 73.98,
     "timestamp_wib": "2026-12-24T15:40:02.157283+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2cfc1e2549fc126c0d7376",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cfc1ff3f624c49fd7859a"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Hujan Es Raksasa: Kecepatan 160 Km/Jam & Energi 150 Joule",
+        "status": "published",
+        "post_id": "6b2cfc2acf4001168b70e90d"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cfc2df4651c6202f1b462"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cfc1ff3f624c49fd7859a"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Hujan Es Raksasa: Kecepatan 160 Km/Jam & Energi 150 Joule",
+        "status": "published",
+        "post_id": "6b2cfc2acf4001168b70e90d"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2cfc2df4651c6202f1b462"
+      }
+    },
+    "timestamp_utc": "2026-12-24T11:04:23.726918+00:00",
+    "folder_name": "video_0038",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 78.45,
+    "timestamp_wib": "2026-12-24T18:04:23.726953+07:00"
   }
 ]
