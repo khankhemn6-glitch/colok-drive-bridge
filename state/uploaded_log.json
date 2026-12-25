@@ -2665,5 +2665,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 73.16,
     "timestamp_wib": "2026-12-25T21:35:48.142494+07:00"
+  },
+  {
+    "status": "partial",
+    "asset_id": "6b2e9f617a06cb8c39803570",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 2,
+    "failed_count": 1,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e9f626a8dfd2bf7d9de3c"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Celah Gletser 40 Meter: Jembatan Salju 15 Cm & Efek Pasak Dinding Es",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e9f6c2b0a871074e33f74"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e9f626a8dfd2bf7d9de3c"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Celah Gletser 40 Meter: Jembatan Salju 15 Cm & Efek Pasak Dinding Es",
+        "status": "failed",
+        "error": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day."
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e9f6c2b0a871074e33f74"
+      }
+    },
+    "timestamp_utc": "2026-12-25T16:53:11.030469+00:00",
+    "folder_name": "video_0049",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 72.33,
+    "timestamp_wib": "2026-12-25T23:53:11.030507+07:00"
   }
 ]
