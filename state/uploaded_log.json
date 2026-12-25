@@ -2231,5 +2231,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 73.89,
     "timestamp_wib": "2026-12-24T22:10:40.050155+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2db973ba3fcb910bbb259f",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2db974b153ef714df5a5ff"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Suhu Bola Basah 35 C: Saat Keringat Gagal Menguap & Batas 6 Jam",
+        "status": "published",
+        "post_id": "6b2db97f1444d0e1aa15f5be"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2db980b153ef714df5b0a3"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2db974b153ef714df5a5ff"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Suhu Bola Basah 35 C: Saat Keringat Gagal Menguap & Batas 6 Jam",
+        "status": "published",
+        "post_id": "6b2db97f1444d0e1aa15f5be"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2db980b153ef714df5b0a3"
+      }
+    },
+    "timestamp_utc": "2026-12-25T00:32:10.957990+00:00",
+    "folder_name": "video_0042",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 74.47,
+    "timestamp_wib": "2026-12-25T07:32:10.958026+07:00"
   }
 ]
