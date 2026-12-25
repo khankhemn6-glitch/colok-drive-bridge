@@ -2355,5 +2355,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 83.45,
     "timestamp_wib": "2026-12-25T10:47:44.627979+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2e0ca0ba3fcb910bbb771a",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e0ca13b7750b7ea6fb9fd"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gelombang Rogue 30 Meter: Tembok Air 100 Ton & Lubang Laut Mendadak",
+        "status": "published",
+        "post_id": "6b2e0cab3b7750b7ea6fbb45"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e0cad2b0a871074b3ad52"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e0ca13b7750b7ea6fb9fd"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Gelombang Rogue 30 Meter: Tembok Air 100 Ton & Lubang Laut Mendadak",
+        "status": "published",
+        "post_id": "6b2e0cab3b7750b7ea6fbb45"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e0cad2b0a871074b3ad52"
+      }
+    },
+    "timestamp_utc": "2026-12-25T06:27:03.413743+00:00",
+    "folder_name": "video_0044",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 73.72,
+    "timestamp_wib": "2026-12-25T13:27:03.413771+07:00"
   }
 ]
