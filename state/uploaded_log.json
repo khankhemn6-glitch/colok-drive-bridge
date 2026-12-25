@@ -2417,5 +2417,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 73.72,
     "timestamp_wib": "2026-12-25T13:27:03.413771+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2e2829514d5c2662e2e453",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e282ab153ef714d155255"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Jebakan Gas CO2 Gua: Massa Jenis 1,5x Udara & Pingsan 60 Detik",
+        "status": "published",
+        "post_id": "6b2e28359150bd720a2a3e7a"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e28361190b2fe8481f8ff"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e282ab153ef714d155255"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Jebakan Gas CO2 Gua: Massa Jenis 1,5x Udara & Pingsan 60 Detik",
+        "status": "published",
+        "post_id": "6b2e28359150bd720a2a3e7a"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2e28361190b2fe8481f8ff"
+      }
+    },
+    "timestamp_utc": "2026-12-25T08:24:32.785161+00:00",
+    "folder_name": "video_0045",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 81.59,
+    "timestamp_wib": "2026-12-25T15:24:32.785184+07:00"
   }
 ]
