@@ -2851,5 +2851,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 74.57,
     "timestamp_wib": "2026-12-26T10:58:48.494945+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2f4d98c070b81a60d392a9",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f4d992b0a8710741d2b1f"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Gas Hidrogen Sulfida Kawah: Bau Telur Busuk Hilang di 100 PPM & Jebakan",
+        "status": "published",
+        "post_id": "6b2f4da31190b2fe84e25a1b"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f4da43b7750b7ead8953d"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f4d992b0a8710741d2b1f"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup dari Gas Hidrogen Sulfida Kawah: Bau Telur Busuk Hilang di 100 PPM & Jebakan",
+        "status": "published",
+        "post_id": "6b2f4da31190b2fe84e25a1b"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f4da43b7750b7ead8953d"
+      }
+    },
+    "timestamp_utc": "2026-12-26T05:16:31.131763+00:00",
+    "folder_name": "video_0052",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 71.33,
+    "timestamp_wib": "2026-12-26T12:16:31.131803+07:00"
   }
 ]
