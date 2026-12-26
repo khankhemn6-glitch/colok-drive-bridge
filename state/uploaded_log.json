@@ -2913,5 +2913,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 71.33,
     "timestamp_wib": "2026-12-26T12:16:31.131803+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2f8313065091f2aaffff7a",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f83146a8dfd2bf724d480"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pasang Surut Ekstrem: Gelombang Pasang 16 Meter & Jebakan Parit Belakang",
+        "status": "published",
+        "post_id": "6b2f831e9150bd720a9c026a"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f831fb240e18b87dcf08e"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f83146a8dfd2bf724d480"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Pasang Surut Ekstrem: Gelombang Pasang 16 Meter & Jebakan Parit Belakang",
+        "status": "published",
+        "post_id": "6b2f831e9150bd720a9c026a"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f831fb240e18b87dcf08e"
+      }
+    },
+    "timestamp_utc": "2026-12-26T09:04:41.892510+00:00",
+    "folder_name": "video_0053",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 70.81,
+    "timestamp_wib": "2026-12-26T16:04:41.892553+07:00"
   }
 ]
