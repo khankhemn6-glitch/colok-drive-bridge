@@ -2789,5 +2789,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 80.36,
     "timestamp_wib": "2026-12-26T07:24:14.597905+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2f3b611d8c8e1d2d319a7e",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f3b621190b2fe84dcf170"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Hujan Beku: Lapisan Es 2 Cm Seberat 250 Kg & Bahaya Kabel Putus",
+        "status": "published",
+        "post_id": "6b2f3b6d2b0a87107418017b"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f3b6e20526577bb9f24af"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f3b621190b2fe84dcf170"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Hujan Beku: Lapisan Es 2 Cm Seberat 250 Kg & Bahaya Kabel Putus",
+        "status": "published",
+        "post_id": "6b2f3b6d2b0a87107418017b"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f3b6e20526577bb9f24af"
+      }
+    },
+    "timestamp_utc": "2026-12-26T03:58:48.494913+00:00",
+    "folder_name": "video_0051",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 74.57,
+    "timestamp_wib": "2026-12-26T10:58:48.494945+07:00"
   }
 ]
