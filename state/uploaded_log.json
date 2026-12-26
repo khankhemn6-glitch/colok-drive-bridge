@@ -2975,5 +2975,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 70.81,
     "timestamp_wib": "2026-12-26T16:04:41.892553+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b2f94d91d8c8e1d2d31f688",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f94db2b0a871074352ba1"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Silo Gandum: Terkubur dalam 20 Detik & Gaya Tarik 900 Kg",
+        "status": "published",
+        "post_id": "6b2f94e59150bd720aa2565e"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f94e76a8dfd2bf72ab90b"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f94db2b0a871074352ba1"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Silo Gandum: Terkubur dalam 20 Detik & Gaya Tarik 900 Kg",
+        "status": "published",
+        "post_id": "6b2f94e59150bd720aa2565e"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b2f94e76a8dfd2bf72ab90b"
+      }
+    },
+    "timestamp_utc": "2026-12-26T10:20:33.554847+00:00",
+    "folder_name": "video_0054",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 80.28,
+    "timestamp_wib": "2026-12-26T17:20:33.554872+07:00"
   }
 ]
