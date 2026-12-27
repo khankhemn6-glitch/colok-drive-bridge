@@ -3223,5 +3223,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 83.02,
     "timestamp_wib": "2026-12-27T07:23:34.391052+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b308d86060acb19829bdf59",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b308d87eecc05c0d3cd0dfb"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Matahari Ekstrem (Peristiwa Carrington): Plasma 3.000 Km/Detik &",
+        "status": "published",
+        "post_id": "6b308d927c55a0d325745779"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b308d9537f76de5f0c1165d"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b308d87eecc05c0d3cd0dfb"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Badai Matahari Ekstrem (Peristiwa Carrington): Plasma 3.000 Km/Detik &",
+        "status": "published",
+        "post_id": "6b308d927c55a0d325745779"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b308d9537f76de5f0c1165d"
+      }
+    },
+    "timestamp_utc": "2026-12-27T04:01:35.610147+00:00",
+    "folder_name": "video_0059",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 82.91,
+    "timestamp_wib": "2026-12-27T11:01:35.610177+07:00"
   }
 ]
