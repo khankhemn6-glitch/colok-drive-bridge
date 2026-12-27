@@ -3285,5 +3285,67 @@
     "audio_status": "gemini-3.8-flash-tts:Fola",
     "duration_sec": 82.91,
     "timestamp_wib": "2026-12-27T11:01:35.610177+07:00"
+  },
+  {
+    "status": "published",
+    "asset_id": "6b30a33ca681f851eb6301c5",
+    "organizationId": "6b276c382c49835e9af792d7",
+    "channel_count": 3,
+    "success_count": 3,
+    "failed_count": 0,
+    "channels": [
+      {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b30a33dc0bef71c6912605c"
+      },
+      {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Lautan Ombak Persegi (Cross Sea): Interferensi 90 Derajat & Arus Silang",
+        "status": "published",
+        "post_id": "6b30a3487c55a0d3257aafeb"
+      },
+      {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b30a34937f76de5f0c742a9"
+      }
+    ],
+    "results_by_service": {
+      "instagram": {
+        "service": "instagram",
+        "channelId": "6b27945c01be4a856c847344",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b30a33dc0bef71c6912605c"
+      },
+      "youtube": {
+        "service": "youtube",
+        "channelId": "6b2792aa01be4a856c8465fc",
+        "channelName": "Colok Story.",
+        "youtube_title": "Bertahan Hidup di Lautan Ombak Persegi (Cross Sea): Interferensi 90 Derajat & Arus Silang",
+        "status": "published",
+        "post_id": "6b30a3487c55a0d3257aafeb"
+      },
+      "tiktok": {
+        "service": "tiktok",
+        "channelId": "6b276c9f01be4a856c825d20",
+        "channelName": "colok_story",
+        "status": "published",
+        "post_id": "6b30a34937f76de5f0c742a9"
+      }
+    },
+    "timestamp_utc": "2026-12-27T05:34:12.093425+00:00",
+    "folder_name": "video_0060",
+    "mode": "B-3D",
+    "audio_status": "gemini-3.8-flash-tts:Fola",
+    "duration_sec": 71.74,
+    "timestamp_wib": "2026-12-27T12:34:12.093450+07:00"
   }
 ]
